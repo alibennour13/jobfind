@@ -1,0 +1,9 @@
+{% extends 'emails/_layout.html.twig' %}
+{% block contenu %}
+    <p>Bonjour {{ destinataire.prenom }},</p>
+    <h1 style="font-size:20px;margin:0 0 12px">{{ titre }}</h1>
+    <p>{{ contenu }}</p>
+    {% if lien %}
+        <p style="margin:24px 0"><a href="{{ lien }}" style="background:#1C5FA8;color:#fff;padding:12px 20px;border-radius:6px;text-decoration:none;font-weight:bold">Voir sur JobFind</a></p>
+    {% endif %}
+{% endblock %}

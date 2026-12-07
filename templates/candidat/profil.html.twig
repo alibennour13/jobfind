@@ -1,0 +1,43 @@
+{% extends 'candidat/_layout.html.twig' %}
+
+{% block title %}Mon profil{% endblock %}
+
+{% block espace %}
+<div class="jf-entete-page">
+    <div><h1>Mon profil et CV</h1><p>Ces informations sont transmises aux recruteurs avec vos candidatures.</p></div>
+</div>
+
+{{ form_start(form, {attr: {class: 'jf-bloc', novalidate: 'novalidate'}}) }}
+    <div class="jf-form-section">
+        <h2 class="h4 mb-3">Identité</h2>
+        <div class="row g-3">
+            <div class="col-md-6">{{ form_row(form.prenom) }}</div>
+            <div class="col-md-6">{{ form_row(form.nom) }}</div>
+            <div class="col-md-6">{{ form_row(form.telephone) }}</div>
+            <div class="col-md-6">{{ form_row(form.dateNaissance) }}</div>
+            <div class="col-md-6">{{ form_row(form.ville) }}</div>
+            <div class="col-md-6">{{ form_row(form.adresse) }}</div>
+        </div>
+    </div>
+    <div class="jf-form-section">
+        <h2 class="h4 mb-3">Profil professionnel</h2>
+        <div class="row g-3">
+            <div class="col-md-8">{{ form_row(form.titreProfil) }}</div>
+            <div class="col-md-4">{{ form_row(form.anneesExperience) }}</div>
+        </div>
+        {{ form_row(form.resume) }}
+        <fieldset>
+            <legend class="form-label fs-6">{{ form.competences.vars.label }}</legend>
+            <div class="jf-choix-competences">{{ form_widget(form.competences) }}</div>
+        </fieldset>
+    </div>
+    <div class="jf-form-section">
+        <h2 class="h4 mb-3">CV</h2>
+        {% if candidat.cvFilename %}
+            <p><i class="bi bi-file-earmark-pdf text-danger me-1" aria-hidden="true"></i>Un CV est enregistré. <a href="{{ path('app_candidat_cv') }}" target="_blank" rel="noopener">Le consulter<span class="visually-hidden"> (nouvel onglet)</span></a></p>
+        {% endif %}
+        {{ form_row(form.cv) }}
+    </div>
+    <button class="btn btn-primary btn-lg">Enregistrer le profil</button>
+{{ form_end(form) }}
+{% endblock %}

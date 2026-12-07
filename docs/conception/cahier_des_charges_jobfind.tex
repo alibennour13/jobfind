@@ -1,0 +1,304 @@
+% ============================================================
+%  JobFind - Cahier des charges (projet Symfony)
+%  Compilation : pdflatex cahier_des_charges_jobfind.tex (x2)
+%  Les figures attendent diagramme_cas_utilisation.png et
+%  diagramme_classes.png (exportés depuis les fichiers .puml).
+% ============================================================
+\documentclass[11pt,a4paper]{report}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage{lmodern}
+\usepackage[a4paper,margin=2.3cm]{geometry}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{float}
+\usepackage{pdflscape}
+\usepackage[hidelinks]{hyperref}
+
+% ---------- Couleurs et styles ----------
+\definecolor{bleu}{HTML}{1F4E79}
+\definecolor{bleuclair}{HTML}{DCE9F5}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\renewcommand{\arraystretch}{1.25}
+
+\titleformat{\chapter}[hang]{\Huge\bfseries\color{bleu}}{\thechapter.}{0.6em}{}
+\titlespacing*{\chapter}{0pt}{-20pt}{18pt}
+\titleformat{\section}{\Large\bfseries\color{bleu}}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\large\bfseries\color{bleu}}{\thesubsection}{0.6em}{}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{bleu} JobFind -- Cahier des charges}
+\fancyhead[R]{\small ENISo -- 2026/2027}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\newcommand{\priorite}[1]{\textbf{#1}}
+
+% ============================================================
+\begin{document}
+
+% ---------------- Page de garde ----------------
+\begin{titlepage}
+  \centering
+  {\large École Nationale d'Ingénieurs de Sousse (ENISo)\par}
+  \vspace{0.4cm}
+  {\large Projet de développement web -- Framework Symfony\par}
+  \vspace{3cm}
+  {\color{bleu}\rule{\linewidth}{1.2pt}\par}
+  \vspace{0.6cm}
+  {\Huge\bfseries\color{bleu} JobFind\par}
+  \vspace{0.4cm}
+  {\LARGE Plateforme de recrutement en ligne\par}
+  \vspace{0.6cm}
+  {\color{bleu}\rule{\linewidth}{1.2pt}\par}
+  \vspace{1cm}
+  {\Large\bfseries Cahier des charges\par}
+  \vfill
+  \begin{tabular}{rl}
+    \textbf{Réalisé par :} & Oussema Zayene \\
+    \textbf{Encadré par :} & \makebox[5cm]{\dotfill} \\
+    \textbf{Année universitaire :} & 2026 -- 2027 \\
+  \end{tabular}
+  \vspace{1.5cm}
+\end{titlepage}
+
+\tableofcontents
+\clearpage
+
+% ============================================================
+\chapter{Présentation du projet}
+
+\section{Contexte et problématique}
+Les candidats dispersent leurs recherches d'emploi entre plusieurs sites et suivent mal l'état de leurs candidatures.
+Les recruteurs, de leur côté, reçoivent des CV par e-mail sans outil de tri ni d'historique.
+
+\textbf{JobFind} est une plateforme web de recrutement développée avec le framework \textbf{Symfony}.
+Elle centralise dans un espace unique, sécurisé et traçable la publication d'offres, la recherche multicritère,
+la candidature en ligne et le suivi du recrutement.
+
+\section{Objectifs}
+\begin{enumerate}[leftmargin=*]
+  \item Permettre aux entreprises de publier, gérer et clôturer leurs offres d'emploi.
+  \item Offrir aux candidats une recherche rapide par mots-clés, ville, catégorie, type de contrat et salaire.
+  \item Dématérialiser la candidature : CV en PDF, lettre de motivation et suivi du statut en temps réel.
+  \item Donner à l'administrateur les outils de modération et de pilotage (statistiques, gestion des comptes).
+  \item Livrer une application maintenable respectant l'architecture MVC et les bonnes pratiques Symfony.
+\end{enumerate}
+
+\section{Périmètre}
+\begin{table}[H]
+\centering
+\begin{tabularx}{\linewidth}{LL}
+\toprule
+\textbf{Inclus dans la version 1} & \textbf{Exclu (évolutions possibles)} \\
+\midrule
+Inscription, connexion, gestion de profil & Application mobile native \\
+CRUD des offres et des entreprises & Paiement d'offres sponsorisées \\
+Recherche, filtres et pagination & Matching automatique par IA \\
+Candidature avec CV PDF et suivi du statut & Visioconférence intégrée \\
+Favoris, alertes e-mail, messagerie simple & Connexion OAuth (LinkedIn, Google) \\
+Back-office administrateur et statistiques & Multilingue complet \\
+\bottomrule
+\end{tabularx}
+\caption{Périmètre fonctionnel de la version 1}
+\end{table}
+
+% ============================================================
+\chapter{Analyse des besoins}
+
+\section{Identification des acteurs}
+\begin{table}[H]
+\centering
+\begin{tabularx}{\linewidth}{l l L}
+\toprule
+\textbf{Acteur} & \textbf{Rôle Symfony} & \textbf{Description} \\
+\midrule
+Visiteur & \texttt{PUBLIC\_ACCESS} & Internaute non connecté : consulte et recherche les offres, crée un compte. \\
+Candidat & \texttt{ROLE\_CANDIDAT} & Chercheur d'emploi : gère son profil et son CV, postule, suit ses candidatures. \\
+Recruteur & \texttt{ROLE\_RECRUTEUR} & Représentant d'une entreprise : publie les offres et traite les candidatures. \\
+Administrateur & \texttt{ROLE\_ADMIN} & Gère les utilisateurs, modère les offres, administre les référentiels. \\
+Service e-mail & -- & Acteur secondaire : envoie confirmations, notifications et alertes. \\
+\bottomrule
+\end{tabularx}
+\caption{Acteurs du système}
+\end{table}
+
+\section{Besoins fonctionnels}
+\begin{longtable}{@{}p{1.3cm}p{2.9cm}p{8.7cm}p{1.6cm}@{}}
+\toprule
+\textbf{ID} & \textbf{Module} & \textbf{Exigence} & \textbf{Priorité} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{ID} & \textbf{Module} & \textbf{Exigence} & \textbf{Priorité} \\
+\midrule
+\endhead
+\bottomrule
+\caption{Besoins fonctionnels}
+\endlastfoot
+BF-01 & Authentification & Inscription avec choix du profil (candidat ou recruteur) et vérification de l'e-mail. & \priorite{Haute} \\
+BF-02 & Authentification & Connexion, déconnexion et réinitialisation du mot de passe. & \priorite{Haute} \\
+BF-03 & Profil candidat & Informations personnelles, compétences, expériences, formations et dépôt du CV PDF. & \priorite{Haute} \\
+BF-04 & Entreprise & Création et modification de la fiche entreprise (logo, secteur, adresse, site web). & \priorite{Haute} \\
+BF-05 & Offres & Création, modification, publication, archivage et suppression d'une offre. & \priorite{Haute} \\
+BF-06 & Recherche & Recherche par mots-clés et filtres (ville, catégorie, contrat, expérience, salaire), tri et pagination. & \priorite{Haute} \\
+BF-07 & Candidature & Postuler avec CV et lettre de motivation ; une seule candidature par offre. & \priorite{Haute} \\
+BF-08 & Suivi & Changement de statut par le recruteur (en attente, en cours, entretien, acceptée, refusée) et notification du candidat. & \priorite{Haute} \\
+BF-09 & Entretiens & Planification d'un entretien (date, lieu ou lien visio, commentaire). & Moyenne \\
+BF-10 & Favoris & Sauvegarde d'offres en favoris par le candidat. & Moyenne \\
+BF-11 & Alertes & Alerte e-mail selon des critères de recherche enregistrés. & Moyenne \\
+BF-12 & Messagerie & Échange de messages entre recruteur et candidat sur une candidature. & Moyenne \\
+BF-13 & Administration & Gestion des utilisateurs (activer, bloquer, supprimer) et modération des offres. & \priorite{Haute} \\
+BF-14 & Administration & Gestion des catégories et compétences ; tableau de bord statistique. & Moyenne \\
+BF-15 & Signalement & Signalement d'une offre frauduleuse par un utilisateur. & Basse \\
+\end{longtable}
+
+\section{Besoins non fonctionnels}
+\begin{table}[H]
+\centering
+\begin{tabularx}{\linewidth}{l L}
+\toprule
+\textbf{Critère} & \textbf{Exigence} \\
+\midrule
+Sécurité & Mots de passe hachés (bcrypt / argon2 via \texttt{PasswordHasher}), protection CSRF, contrôle d'accès par rôles et \emph{Voters}, validation côté serveur. \\
+Performance & Pages principales servies en moins de 2 secondes ; pagination (KnpPaginator) et index sur les colonnes de recherche. \\
+Ergonomie & Interface responsive (Bootstrap 5), formulaires guidés, messages flash. \\
+Fiabilité & Fichiers limités au format PDF, 2 Mo maximum ; e-mails envoyés en asynchrone (Messenger). \\
+Maintenabilité & Architecture MVC, services injectables, migrations Doctrine, code conforme PSR-12. \\
+Testabilité & Tests unitaires et fonctionnels avec PHPUnit sur les parcours critiques. \\
+Conformité & Consentement et suppression du compte à la demande (données personnelles). \\
+\bottomrule
+\end{tabularx}
+\caption{Besoins non fonctionnels}
+\end{table}
+
+% ============================================================
+\chapter{Conception}
+
+\section{Diagramme de cas d'utilisation}
+Les cas d'utilisation sont regroupés par espace fonctionnel. Le cas \og Postuler à une offre \fg{}
+est le cas central qui relie candidats et recruteurs ; le service e-mail intervient comme acteur secondaire.
+
+\begin{figure}[H]
+\centering
+\IfFileExists{diagramme_cas_utilisation.png}{%
+  \includegraphics[width=\linewidth,height=0.75\textheight,keepaspectratio]{diagramme_cas_utilisation.png}%
+}{\fbox{\parbox{0.8\linewidth}{\centering\vspace{2cm}Exporter \texttt{diagramme\_cas\_utilisation.puml} en PNG\vspace{2cm}}}}
+\caption{Diagramme de cas d'utilisation de JobFind}
+\end{figure}
+
+\subsection{Description textuelle : Postuler à une offre}
+\begin{table}[H]
+\centering
+\begin{tabularx}{\linewidth}{l L}
+\toprule
+\textbf{Rubrique} & \textbf{Description} \\
+\midrule
+Acteurs & Candidat (principal), service e-mail (secondaire) \\
+Précondition & Candidat connecté ; offre publiée et non expirée \\
+Scénario nominal & 1. Le candidat ouvre l'offre et clique sur \og Postuler \fg{}.
+  2. Le système préremplit le CV du profil.
+  3. Le candidat ajoute ou remplace le CV et rédige la lettre de motivation.
+  4. Le système valide le fichier (PDF, 2 Mo maximum) et enregistre la candidature au statut \texttt{EN\_ATTENTE}.
+  5. Le système envoie un accusé de réception au candidat et notifie le recruteur. \\
+Scénarios alternatifs & 1a. Candidature déjà envoyée : bouton désactivé.
+  4a. Fichier invalide : erreur de validation, retour à l'étape 3. \\
+Postcondition & Candidature enregistrée et visible dans \og Mes candidatures \fg{} \\
+\bottomrule
+\end{tabularx}
+\caption{Fiche du cas \og Postuler à une offre \fg{}}
+\end{table}
+
+\section{Diagramme de classes}
+Le modèle compte 16 entités Doctrine et 3 énumérations PHP. \texttt{Offre} et \texttt{Candidature}
+en forment le cœur ; l'héritage \texttt{JOINED} de \texttt{User} porte les rôles Candidat, Recruteur et Administrateur.
+
+\begin{landscape}
+\begin{figure}[H]
+\centering
+\IfFileExists{diagramme_classes.png}{%
+  \includegraphics[width=\linewidth,height=0.86\textheight,keepaspectratio]{diagramme_classes.png}%
+}{\fbox{\parbox{0.8\linewidth}{\centering\vspace{2cm}Exporter \texttt{diagramme\_classes.puml} en PNG\vspace{2cm}}}}
+\caption{Diagramme de classes de JobFind}
+\end{figure}
+\end{landscape}
+
+\subsection{Règles de gestion}
+\begin{enumerate}[leftmargin=*]
+  \item Un candidat ne peut postuler qu'une seule fois à une même offre.
+  \item Seule une offre au statut \texttt{PUBLIEE} et non expirée accepte des candidatures.
+  \item Un recruteur ne voit et ne modifie que les offres et candidatures de son entreprise (\texttt{OffreVoter}, \texttt{CandidatureVoter}).
+  \item Un entretien n'existe que pour une candidature au statut \texttt{ENTRETIEN}.
+  \item La suppression d'une offre entraîne celle de ses candidatures, messages et entretiens (composition).
+  \item Chaque changement de statut d'une candidature crée une notification et envoie un e-mail au candidat.
+\end{enumerate}
+
+% ============================================================
+\chapter{Réalisation et organisation}
+
+\section{Choix techniques}
+\begin{table}[H]
+\centering
+\begin{tabularx}{\linewidth}{l L}
+\toprule
+\textbf{Couche} & \textbf{Technologie} \\
+\midrule
+Framework & Symfony 7 (PHP 8.2+) \\
+ORM et base de données & Doctrine ORM + MySQL 8 (ou PostgreSQL) \\
+Vues & Twig, Symfony UX (Turbo, Stimulus), Bootstrap 5 \\
+Sécurité & SecurityBundle, form login, Voters, VerifyEmailBundle, ResetPasswordBundle \\
+Fichiers & VichUploaderBundle (CV, logos) \\
+E-mails & Symfony Mailer + Messenger (file asynchrone) \\
+Back-office & EasyAdminBundle \\
+API (optionnel) & API Platform pour une future application mobile \\
+Outils & Composer, Git/GitHub, Docker, PHPUnit, PHPStan \\
+\bottomrule
+\end{tabularx}
+\caption{Pile technologique}
+\end{table}
+
+\section{Contraintes}
+\begin{itemize}[leftmargin=*]
+  \item Projet réalisé en équipe réduite, sur la durée d'un semestre.
+  \item Code versionné sur GitHub avec une branche par fonctionnalité.
+  \item Application déployable localement via Docker (PHP, MySQL, Mailpit).
+\end{itemize}
+
+\section{Planning prévisionnel}
+\begin{table}[H]
+\centering
+\begin{tabularx}{\linewidth}{l L l}
+\toprule
+\textbf{Phase} & \textbf{Contenu} & \textbf{Durée} \\
+\midrule
+1. Analyse & Cahier des charges, cas d'utilisation, diagramme de classes & 1 semaine \\
+2. Socle & Installation, entités, migrations, authentification & 1 semaine \\
+3. Offres & Entreprise, CRUD des offres, recherche et filtres & 2 semaines \\
+4. Candidatures & Postuler, CV, suivi des statuts, entretiens, notifications & 2 semaines \\
+5. Compléments & Favoris, alertes, messagerie, back-office, statistiques & 1 semaine \\
+6. Finalisation & Tests, corrections, rapport et soutenance & 1 semaine \\
+\midrule
+\textbf{Total} & & \textbf{8 semaines} \\
+\bottomrule
+\end{tabularx}
+\caption{Planning prévisionnel}
+\end{table}
+
+\section{Livrables}
+\begin{itemize}[leftmargin=*]
+  \item Code source sur GitHub avec un README d'installation.
+  \item Jeu de données de test (DoctrineFixturesBundle).
+  \item Rapport de conception et support de présentation.
+\end{itemize}
+
+\end{document}

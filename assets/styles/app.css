@@ -1,3 +1,477 @@
-body {
-    background-color: skyblue;
+/* ==========================================================================
+   JobFind — design system
+   Couleurs, typographie et composants. Voir docs/DESIGN_SYSTEM.md
+   ========================================================================== */
+
+/* ---------- 1. Jetons ---------- */
+:root {
+    /* Palette */
+    --jf-bleu: #1C5FA8;          /* « bleu Sidi Bou Saïd » — actions, liens (contraste 6,4:1 sur blanc) */
+    --jf-bleu-fonce: #154A84;    /* survol / actif */
+    --jf-bleu-pale: #E7F0FA;     /* fonds de sélection */
+    --jf-encre: #12233D;         /* texte principal (15,6:1) */
+    --jf-encre-douce: #4A5A70;   /* texte secondaire (7:1) */
+    --jf-fond: #F5F7FA;          /* fond de page */
+    --jf-surface: #FFFFFF;
+    --jf-ligne: #D9E0EA;         /* bordures */
+    --jf-ocre: #E8A93A;          /* accent de mise en avant (jamais en texte sur blanc) */
+    --jf-ocre-pale: #FDF3E1;
+
+    /* États (texte sur fond pâle, tous ≥ 4,5:1) */
+    --jf-succes: #1E7A4C;  --jf-succes-pale: #E3F4EA;
+    --jf-alerte: #8A5A00;  --jf-alerte-pale: #FDF1D8;
+    --jf-danger: #B42318;  --jf-danger-pale: #FDE8E6;
+    --jf-info: #1C5FA8;    --jf-info-pale: #E7F0FA;
+    --jf-neutre: #4A5A70;  --jf-neutre-pale: #EEF1F5;
+
+    /* Typographie */
+    --jf-titre: 'Archivo', system-ui, sans-serif;
+    --jf-texte: 'Atkinson Hyperlegible', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+    /* Formes */
+    --jf-rayon-s: 6px;
+    --jf-rayon: 10px;
+    --jf-rayon-l: 16px;
+
+    /* Branchement sur Bootstrap 5.3 */
+    --bs-body-font-family: var(--jf-texte);
+    --bs-body-color: var(--jf-encre);
+    --bs-body-bg: var(--jf-fond);
+    --bs-border-color: var(--jf-ligne);
+    --bs-secondary-color: var(--jf-encre-douce);
+    --bs-link-color: var(--jf-bleu);
+    --bs-link-color-rgb: 28, 95, 168;
+    --bs-link-hover-color: var(--jf-bleu-fonce);
+    --bs-link-hover-color-rgb: 21, 74, 132;
+    --bs-primary: var(--jf-bleu);
+    --bs-primary-rgb: 28, 95, 168;
+    --bs-border-radius: var(--jf-rayon-s);
+    --bs-focus-ring-color: rgba(28, 95, 168, .35);
 }
+
+/* ---------- 2. Base ---------- */
+body {
+    font-size: 1.0625rem;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4, .h1, .h2, .h3, .h4, .h5, .jf-titre {
+    font-family: var(--jf-titre);
+    font-variation-settings: 'wdth' 112;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    line-height: 1.15;
+    color: var(--jf-encre);
+}
+h1 { font-size: clamp(1.9rem, 1.4rem + 2vw, 2.6rem); }
+h2 { font-size: clamp(1.4rem, 1.2rem + 1vw, 1.75rem); }
+h3, .h3 { font-size: 1.2rem; font-weight: 700; }
+h4, .h4 { font-size: 1.05rem; font-weight: 700; }
+.h5 { font-weight: 700; }
+
+.texte-mesure { max-width: 68ch; }
+.text-muted, .form-text { color: var(--jf-encre-douce) !important; }
+
+a { text-underline-offset: .18em; }
+
+/* Focus clavier visible partout (WCAG 2.4.7) */
+:focus-visible {
+    outline: 3px solid var(--jf-ocre);
+    outline-offset: 2px;
+    border-radius: 2px;
+}
+.btn:focus-visible, .form-control:focus, .form-select:focus, .form-check-input:focus {
+    box-shadow: 0 0 0 .25rem var(--bs-focus-ring-color);
+    outline: 3px solid var(--jf-ocre);
+    outline-offset: 1px;
+}
+
+.skip-link {
+    position: absolute;
+    left: 1rem;
+    top: -4rem;
+    z-index: 2000;
+    padding: .6rem 1rem;
+    background: var(--jf-encre);
+    color: #fff;
+    border-radius: var(--jf-rayon-s);
+}
+.skip-link:focus { top: 1rem; color: #fff; }
+
+main:focus { outline: none; }
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+}
+
+/* ---------- 3. Boutons ---------- */
+.btn { font-weight: 700; padding: .55rem 1.1rem; border-radius: var(--jf-rayon-s); }
+.btn-primary {
+    --bs-btn-bg: var(--jf-bleu); --bs-btn-border-color: var(--jf-bleu);
+    --bs-btn-hover-bg: var(--jf-bleu-fonce); --bs-btn-hover-border-color: var(--jf-bleu-fonce);
+    --bs-btn-active-bg: var(--jf-bleu-fonce); --bs-btn-active-border-color: var(--jf-bleu-fonce);
+    --bs-btn-disabled-bg: var(--jf-bleu); --bs-btn-disabled-border-color: var(--jf-bleu);
+}
+.btn-outline-primary {
+    --bs-btn-color: var(--jf-bleu); --bs-btn-border-color: var(--jf-bleu);
+    --bs-btn-hover-bg: var(--jf-bleu); --bs-btn-hover-border-color: var(--jf-bleu);
+    --bs-btn-active-bg: var(--jf-bleu-fonce);
+}
+.btn-quiet {
+    --bs-btn-color: var(--jf-encre); --bs-btn-bg: var(--jf-surface); --bs-btn-border-color: var(--jf-ligne);
+    --bs-btn-hover-bg: var(--jf-neutre-pale); --bs-btn-hover-border-color: #c3ccd9; --bs-btn-hover-color: var(--jf-encre);
+}
+.btn-lg { padding: .8rem 1.5rem; font-size: 1.05rem; }
+
+/* ---------- 4. Navigation ---------- */
+.jf-nav .navbar { --bs-navbar-padding-x: .75rem; }
+.jf-nav {
+    background: var(--jf-surface);
+    border-bottom: 1px solid var(--jf-ligne);
+}
+.jf-logo {
+    font-family: var(--jf-titre);
+    font-variation-settings: 'wdth' 125;
+    font-weight: 900;
+    font-size: 1.45rem;
+    color: var(--jf-encre);
+    text-decoration: none;
+    letter-spacing: -0.02em;
+    display: inline-flex;
+    align-items: center;
+    gap: .45rem;
+}
+.jf-logo:hover { color: var(--jf-encre); }
+.jf-logo__marque {
+    width: 1.6rem; height: 1.6rem;
+    border-radius: 50% 50% 50% 4px; /* bulle de dialogue : le recrutement est une conversation */
+    background: var(--jf-bleu);
+    position: relative;
+}
+.jf-logo__marque::after {
+    content: ''; position: absolute; inset: .45rem;
+    border-radius: 50%; background: var(--jf-ocre);
+}
+.jf-nav .nav-link { color: var(--jf-encre); font-weight: 700; padding: .5rem .8rem; border-radius: var(--jf-rayon-s); }
+.jf-nav .nav-link:hover { background: var(--jf-neutre-pale); }
+.jf-nav .nav-link[aria-current="page"] { color: var(--jf-bleu); box-shadow: inset 0 -3px 0 var(--jf-bleu); border-radius: 0; }
+
+.jf-cloche { position: relative; }
+.jf-cloche__compteur {
+    position: absolute; top: .1rem; right: .1rem;
+    min-width: 1.15rem; height: 1.15rem; padding: 0 .3rem;
+    border-radius: 999px; background: var(--jf-danger); color: #fff;
+    font-size: .7rem; font-weight: 700; line-height: 1.15rem; text-align: center;
+}
+.jf-avatar {
+    width: 2.2rem; height: 2.2rem; border-radius: 50%;
+    display: inline-grid; place-items: center;
+    background: var(--jf-bleu-pale); color: var(--jf-bleu);
+    font-weight: 700; font-size: .85rem;
+}
+
+/* ---------- 5. Hero d'accueil ---------- */
+.jf-hero {
+    background: var(--jf-encre);
+    color: #fff;
+    padding: clamp(3rem, 6vw, 5.5rem) 0 clamp(5rem, 9vw, 7rem);
+    position: relative;
+    overflow: hidden;
+}
+/* Motif discret de moucharabieh, dessiné en CSS */
+.jf-hero::before {
+    content: '';
+    position: absolute; inset: 0;
+    background-image:
+        radial-gradient(circle at 50% 50%, transparent 9px, rgba(255,255,255,.05) 10px, transparent 11px),
+        radial-gradient(circle at 0 0, transparent 9px, rgba(255,255,255,.05) 10px, transparent 11px);
+    background-size: 28px 28px;
+    mask-image: linear-gradient(100deg, transparent 35%, #000 85%);
+}
+.jf-hero > .container { position: relative; }
+.jf-hero h1 {
+    color: #fff;
+    font-size: clamp(2.3rem, 1.4rem + 4.2vw, 4.4rem);
+    font-variation-settings: 'wdth' 125;
+    font-weight: 900;
+    letter-spacing: -0.025em;
+    line-height: 1.02;
+    max-width: 14ch;
+}
+.jf-hero__intro { color: #C9D5E6; font-size: 1.15rem; max-width: 46ch; }
+
+/* Barre de recherche : l'élément central de la page d'accueil */
+.jf-recherche {
+    background: var(--jf-surface);
+    border-radius: var(--jf-rayon-l);
+    padding: .6rem;
+    display: grid;
+    grid-template-columns: 1.4fr 1fr auto;
+    gap: .5rem;
+    margin-top: -3.2rem;
+    position: relative;
+    border: 1px solid var(--jf-ligne);
+    box-shadow: 0 18px 40px -24px rgba(18, 35, 61, .45);
+}
+.jf-recherche .form-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.jf-recherche .form-control { border: 0; font-size: 1.05rem; padding: .85rem 1rem .85rem 2.6rem; background: transparent; }
+.jf-recherche__champ { position: relative; }
+.jf-recherche__champ + .jf-recherche__champ { border-left: 1px solid var(--jf-ligne); }
+.jf-recherche__champ .bi { position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); color: var(--jf-encre-douce); }
+@media (max-width: 767.98px) {
+    .jf-recherche { grid-template-columns: 1fr; }
+    .jf-recherche__champ + .jf-recherche__champ { border-left: 0; border-top: 1px solid var(--jf-ligne); }
+}
+
+/* ---------- 6. Cartes et blocs ---------- */
+.jf-bloc {
+    background: var(--jf-surface);
+    border: 1px solid var(--jf-ligne);
+    border-radius: var(--jf-rayon);
+    padding: 1.5rem;
+}
+.jf-bloc--plat { background: transparent; border-style: dashed; }
+
+/* Carte d'offre : liste dense, lisible, entièrement cliquable */
+.jf-offre {
+    display: grid;
+    grid-template-columns: 3.25rem 1fr auto;
+    gap: 1rem;
+    align-items: start;
+    padding: 1.15rem 1.25rem;
+    background: var(--jf-surface);
+    border: 1px solid var(--jf-ligne);
+    border-radius: var(--jf-rayon);
+    position: relative;
+}
+.jf-offre + .jf-offre { margin-top: .75rem; }
+.jf-offre:hover { border-color: #AFC2DA; }
+.jf-offre__titre { font-family: var(--jf-titre); font-size: 1.12rem; font-weight: 700; margin: 0 0 .15rem; line-height: 1.3; }
+.jf-offre__titre a { color: var(--jf-encre); text-decoration: none; }
+.jf-offre__titre a::after { content: ''; position: absolute; inset: 0; } /* zone cliquable étendue */
+.jf-offre__titre a:hover { color: var(--jf-bleu); }
+.jf-offre__entreprise { color: var(--jf-encre-douce); font-weight: 700; }
+.jf-offre__meta { display: flex; flex-wrap: wrap; gap: .35rem 1rem; margin-top: .5rem; font-size: .95rem; color: var(--jf-encre-douce); }
+.jf-offre__meta .bi { margin-right: .3rem; }
+.jf-offre__date { font-size: .9rem; color: var(--jf-encre-douce); white-space: nowrap; }
+.jf-offre__actions { position: relative; z-index: 1; } /* au-dessus du lien étendu */
+@media (max-width: 575.98px) {
+    .jf-offre { grid-template-columns: 2.75rem 1fr; }
+    .jf-offre__date { grid-column: 2; }
+}
+
+/* Logo d'entreprise ou initiales */
+.jf-logo-entreprise {
+    width: 3.25rem; height: 3.25rem;
+    border-radius: var(--jf-rayon-s);
+    border: 1px solid var(--jf-ligne);
+    background: var(--jf-surface);
+    display: grid; place-items: center;
+    overflow: hidden;
+    font-family: var(--jf-titre); font-weight: 800; color: var(--jf-bleu);
+}
+.jf-logo-entreprise img { width: 100%; height: 100%; object-fit: contain; }
+.jf-logo-entreprise--l { width: 5rem; height: 5rem; font-size: 1.6rem; border-radius: var(--jf-rayon); }
+
+/* ---------- 7. Badges et puces ---------- */
+.jf-badge {
+    display: inline-flex; align-items: center; gap: .35rem;
+    padding: .2rem .6rem;
+    border-radius: 999px;
+    font-size: .85rem; font-weight: 700; line-height: 1.5;
+    white-space: nowrap;
+}
+.jf-badge--neutral { background: var(--jf-neutre-pale); color: var(--jf-neutre); }
+.jf-badge--info, .jf-badge--primary { background: var(--jf-info-pale); color: var(--jf-info); }
+.jf-badge--success { background: var(--jf-succes-pale); color: var(--jf-succes); }
+.jf-badge--warning { background: var(--jf-alerte-pale); color: var(--jf-alerte); }
+.jf-badge--danger { background: var(--jf-danger-pale); color: var(--jf-danger); }
+.jf-badge--muted { background: transparent; color: var(--jf-encre-douce); border: 1px solid var(--jf-ligne); }
+.jf-badge--contrat { background: var(--jf-ocre-pale); color: #7A4E00; }
+
+.jf-puce {
+    display: inline-block; padding: .15rem .6rem; margin: 0 .3rem .4rem 0;
+    border: 1px solid var(--jf-ligne); border-radius: var(--jf-rayon-s);
+    font-size: .9rem; background: var(--jf-surface);
+}
+.jf-puce--commune { border-color: var(--jf-succes); background: var(--jf-succes-pale); color: var(--jf-succes); font-weight: 700; }
+
+/* ---------- 8. Suivi de candidature (élément signature) ---------- */
+.jf-suivi {
+    list-style: none; padding: 0; margin: 0;
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    counter-reset: etape;
+}
+.jf-suivi__etape {
+    position: relative;
+    padding-top: 2.6rem;
+    text-align: center;
+    font-weight: 700;
+    color: var(--jf-encre-douce);
+    font-size: .95rem;
+}
+/* Trait entre les étapes */
+.jf-suivi__etape::before {
+    content: ''; position: absolute; top: 1rem; left: -50%; right: 50%;
+    height: 4px; background: var(--jf-ligne); z-index: 0;
+}
+.jf-suivi__etape:first-child::before { display: none; }
+/* Pastille */
+.jf-suivi__etape::after {
+    counter-increment: etape;
+    content: counter(etape);
+    position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+    width: 2.2rem; height: 2.2rem; border-radius: 50%;
+    display: grid; place-items: center;
+    background: var(--jf-surface); border: 3px solid var(--jf-ligne);
+    color: var(--jf-encre-douce); font-family: var(--jf-titre); z-index: 1;
+}
+.jf-suivi__etape--faite { color: var(--jf-encre); }
+.jf-suivi__etape--faite::before { background: var(--jf-bleu); }
+.jf-suivi__etape--faite::after { content: '✓'; background: var(--jf-bleu); border-color: var(--jf-bleu); color: #fff; }
+.jf-suivi__etape--active { color: var(--jf-bleu); }
+.jf-suivi__etape--active::before { background: var(--jf-bleu); }
+.jf-suivi__etape--active::after { border-color: var(--jf-bleu); color: var(--jf-bleu); box-shadow: 0 0 0 6px var(--jf-bleu-pale); }
+.jf-suivi--refusee .jf-suivi__etape--active { color: var(--jf-danger); }
+.jf-suivi--refusee .jf-suivi__etape--active::after { content: '✕'; background: var(--jf-danger); border-color: var(--jf-danger); color: #fff; box-shadow: 0 0 0 6px var(--jf-danger-pale); }
+.jf-suivi--acceptee .jf-suivi__etape--active::after { content: '✓'; background: var(--jf-succes); border-color: var(--jf-succes); color: #fff; box-shadow: 0 0 0 6px var(--jf-succes-pale); }
+.jf-suivi--acceptee .jf-suivi__etape--active { color: var(--jf-succes); }
+.jf-suivi__detail { display: block; font-weight: 400; font-size: .85rem; color: var(--jf-encre-douce); }
+/* Version compacte (listes) */
+.jf-suivi--mini { max-width: 15rem; }
+.jf-suivi--mini .jf-suivi__etape { padding-top: 0; height: .5rem; font-size: 0; }
+.jf-suivi--mini .jf-suivi__etape::after { display: none; }
+.jf-suivi--mini .jf-suivi__etape::before { top: 0; left: 2px; right: 2px; height: 6px; border-radius: 3px; display: block; }
+.jf-suivi--mini.jf-suivi--refusee .jf-suivi__etape--active::before { background: var(--jf-danger); }
+.jf-suivi--mini.jf-suivi--acceptee .jf-suivi__etape::before { background: var(--jf-succes); }
+@media (max-width: 575.98px) {
+    .jf-suivi:not(.jf-suivi--mini) .jf-suivi__etape { font-size: .8rem; }
+}
+
+/* ---------- 9. Espaces connectés ---------- */
+.jf-espace { display: grid; grid-template-columns: 15rem 1fr; gap: 2rem; padding: 2rem 0 4rem; }
+.jf-sous-nav { position: sticky; top: 1rem; align-self: start; }
+.jf-sous-nav__titre { font-size: .95rem; color: var(--jf-encre-douce); margin: 0 0 .5rem .75rem; font-family: var(--jf-texte); font-weight: 700; }
+.jf-sous-nav a {
+    display: flex; align-items: center; gap: .65rem;
+    padding: .6rem .75rem; border-radius: var(--jf-rayon-s);
+    color: var(--jf-encre); text-decoration: none; font-weight: 700;
+}
+.jf-sous-nav a:hover { background: var(--jf-neutre-pale); }
+.jf-sous-nav a[aria-current="page"] { background: var(--jf-bleu-pale); color: var(--jf-bleu); }
+.jf-sous-nav .jf-compteur { margin-left: auto; font-size: .8rem; color: var(--jf-encre-douce); }
+@media (max-width: 991.98px) {
+    .jf-espace { grid-template-columns: 1fr; gap: 1rem; padding-top: 1rem; }
+    .jf-sous-nav { position: static; display: flex; overflow-x: auto; gap: .25rem; border-bottom: 1px solid var(--jf-ligne); padding-bottom: .5rem; }
+    .jf-sous-nav__titre { display: none; }
+    .jf-sous-nav a { white-space: nowrap; }
+}
+
+.jf-entete-page { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1rem; margin-bottom: 1.5rem; }
+.jf-entete-page h1 { margin: 0; }
+.jf-entete-page p { margin: .25rem 0 0; color: var(--jf-encre-douce); }
+
+/* Indicateurs : chiffre + libellé, alignés à gauche */
+.jf-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: 1px; background: var(--jf-ligne); border: 1px solid var(--jf-ligne); border-radius: var(--jf-rayon); overflow: hidden; }
+.jf-kpi { background: var(--jf-surface); padding: 1rem 1.25rem; color: inherit; text-decoration: none; }
+a.jf-kpi:hover { background: var(--jf-bleu-pale); }
+.jf-kpi__valeur { font-family: var(--jf-titre); font-variation-settings: 'wdth' 112; font-weight: 800; font-size: 1.9rem; line-height: 1.1; display: block; }
+.jf-kpi__libelle { color: var(--jf-encre-douce); font-size: .95rem; }
+
+/* Filtres en onglets (listes de candidatures, d'offres) */
+.jf-filtres { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: 1.25rem; }
+.jf-filtres a {
+    padding: .35rem .85rem; border-radius: 999px; border: 1px solid var(--jf-ligne);
+    color: var(--jf-encre); text-decoration: none; font-weight: 700; font-size: .95rem; background: var(--jf-surface);
+}
+.jf-filtres a:hover { border-color: var(--jf-bleu); }
+.jf-filtres a[aria-current="page"] { background: var(--jf-encre); border-color: var(--jf-encre); color: #fff; }
+.jf-filtres .jf-compteur { opacity: .75; margin-left: .25rem; font-weight: 400; }
+
+/* Tableaux */
+.jf-table { --bs-table-bg: var(--jf-surface); margin: 0; }
+.jf-table thead th { font-size: .9rem; color: var(--jf-encre-douce); font-weight: 700; border-bottom-width: 1px; white-space: nowrap; }
+.jf-table td { vertical-align: middle; }
+.jf-table-wrap { border: 1px solid var(--jf-ligne); border-radius: var(--jf-rayon); overflow: auto; background: var(--jf-surface); }
+
+/* Barres horizontales (statistiques admin), sans librairie */
+.jf-barres { list-style: none; padding: 0; margin: 0; }
+.jf-barres li { display: grid; grid-template-columns: minmax(8rem, 14rem) 1fr 3rem; gap: .75rem; align-items: center; padding: .3rem 0; }
+.jf-barres__piste { background: var(--jf-neutre-pale); border-radius: 4px; height: .8rem; overflow: hidden; }
+.jf-barres__valeur { display: block; height: 100%; background: var(--jf-bleu); border-radius: 4px; }
+.jf-barres__nombre { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+/* Histogramme 30 jours */
+.jf-histo { display: flex; align-items: end; gap: 3px; height: 8rem; padding-top: .5rem; border-bottom: 1px solid var(--jf-ligne); }
+.jf-histo span { flex: 1; background: var(--jf-bleu); border-radius: 3px 3px 0 0; min-height: 2px; }
+.jf-histo span:hover { background: var(--jf-ocre); }
+
+/* Messagerie */
+.jf-fil { display: flex; flex-direction: column; gap: .75rem; max-height: 28rem; overflow-y: auto; padding: .25rem; }
+.jf-msg { max-width: 80%; padding: .7rem 1rem; border-radius: var(--jf-rayon); background: var(--jf-neutre-pale); }
+.jf-msg--moi { align-self: flex-end; background: var(--jf-bleu); color: #fff; }
+.jf-msg__meta { display: block; font-size: .8rem; opacity: .8; margin-top: .25rem; }
+
+/* États vides : une invitation à agir */
+.jf-vide { text-align: center; padding: 2.5rem 1.5rem; }
+.jf-vide .bi { font-size: 2rem; color: var(--jf-bleu); display: block; margin-bottom: .5rem; }
+.jf-vide p { color: var(--jf-encre-douce); max-width: 40ch; margin: .25rem auto 1rem; }
+
+/* Formulaires */
+.form-label { font-weight: 700; margin-bottom: .3rem; }
+.form-control, .form-select { border-color: #C3CCD9; padding: .6rem .8rem; }
+.form-control::placeholder { color: #7A889B; }
+.jf-form-section + .jf-form-section { border-top: 1px solid var(--jf-ligne); padding-top: 1.5rem; margin-top: 1.5rem; }
+.jf-choix-competences { display: flex; flex-wrap: wrap; gap: .4rem; }
+.jf-choix-competences .form-check { padding: 0; margin: 0; }
+.jf-choix-competences .form-check-input { position: absolute; opacity: 0; }
+.jf-choix-competences .form-check-label {
+    display: inline-block; padding: .3rem .75rem; border: 1px solid #C3CCD9; border-radius: 999px; cursor: pointer; font-size: .95rem;
+}
+.jf-choix-competences .form-check-input:checked + .form-check-label { background: var(--jf-bleu); border-color: var(--jf-bleu); color: #fff; }
+.jf-choix-competences .form-check-input:focus-visible + .form-check-label { outline: 3px solid var(--jf-ocre); outline-offset: 2px; }
+
+/* Choix du profil à l'inscription */
+.jf-profils { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; }
+.jf-profils .form-check { padding: 0; margin: 0; }
+.jf-profils .form-check-input { position: absolute; opacity: 0; }
+.jf-profils .form-check-label {
+    display: block; padding: 1rem; border: 2px solid var(--jf-ligne); border-radius: var(--jf-rayon); cursor: pointer; font-weight: 700; text-align: center;
+}
+.jf-profils .form-check-input:checked + .form-check-label { border-color: var(--jf-bleu); background: var(--jf-bleu-pale); color: var(--jf-bleu); }
+.jf-profils .form-check-input:focus-visible + .form-check-label { outline: 3px solid var(--jf-ocre); outline-offset: 2px; }
+
+/* Page d'authentification */
+.jf-auth { min-height: calc(100vh - 12rem); display: grid; place-items: center; padding: 3rem 1rem; }
+.jf-auth__carte { width: 100%; max-width: 30rem; }
+
+/* Pied de page */
+.jf-footer { border-top: 1px solid var(--jf-ligne); background: var(--jf-surface); color: var(--jf-encre-douce); padding: 2.5rem 0; font-size: .95rem; }
+.jf-footer a { color: var(--jf-encre); }
+
+/* Messages flash */
+.jf-flash { border: 0; border-left: 4px solid currentColor; border-radius: var(--jf-rayon-s); font-weight: 700; }
+.alert-success.jf-flash { background: var(--jf-succes-pale); color: var(--jf-succes); }
+.alert-danger.jf-flash { background: var(--jf-danger-pale); color: var(--jf-danger); }
+.alert-warning.jf-flash { background: var(--jf-alerte-pale); color: var(--jf-alerte); }
+.alert-info.jf-flash { background: var(--jf-info-pale); color: var(--jf-info); }
+
+/* Description d'offre : texte saisi conservé avec ses retours à la ligne */
+.jf-description { white-space: pre-line; max-width: 70ch; }
+
+/* Catégories de l'accueil */
+.jf-categories { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: .75rem; }
+.jf-categorie {
+    display: flex; align-items: center; gap: .85rem; padding: .9rem 1rem;
+    border: 1px solid var(--jf-ligne); border-radius: var(--jf-rayon); background: var(--jf-surface);
+    color: var(--jf-encre); text-decoration: none; font-weight: 700;
+}
+.jf-categorie:hover { border-color: var(--jf-bleu); color: var(--jf-bleu); }
+.jf-categorie .bi { font-size: 1.35rem; color: var(--jf-bleu); }
+.jf-categorie small { display: block; font-weight: 400; color: var(--jf-encre-douce); }
+
+/* Bandeau recruteur */
+.jf-bandeau { background: var(--jf-ocre-pale); border-radius: var(--jf-rayon-l); padding: clamp(1.5rem, 4vw, 3rem); }
+
+.visually-hidden-focusable:not(:focus):not(:focus-within) { position: absolute !important; }

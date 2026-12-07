@@ -1,0 +1,50 @@
+{% extends 'admin/_layout.html.twig' %}
+{% import '_partials/_macros.html.twig' as ui %}
+
+{% block title %}Utilisateurs{% endblock %}
+
+{% block espace %}
+<div class="jf-entete-page">
+    <div><h1>Utilisateurs</h1><p>{{ pager.total }} compte{{ pager.total > 1 ? 's' }}</p></div>
+    <form method="get" role="search" class="d-flex gap-2">
+        {% if typeActif %}<input type="hidden" name="type" value="{{ typeActif }}">{% endif %}
+        <label for="q" class="visually-hidden">Rechercher un utilisateur</label>
+        <input type="search" id="q" name="q" value="{{ q }}" class="form-control" placeholder="Nom ou e-mail">
+        <button class="btn btn-quiet">Rechercher</button>
+    </form>
+</div>
+
+<nav class="jf-filtres" aria-label="Filtrer par profil">
+    {% for cle, label in {'': 'Tous', candidat: 'Candidats', recruteur: 'Recruteurs', admin: 'Administrateurs'} %}
+        <a href="{{ path('app_admin_utilisateurs', {type: cle ?: null, q: q ?: null}) }}" {% if typeActif == cle %}aria-current="page"{% endif %}>{{ label }}</a>
+    {% endfor %}
+</nav>
+
+<div class="jf-table-wrap">
+    <table class="table jf-table">
+        <thead><tr><th scope="col">Nom</th><th scope="col">Profil</th><th scope="col">Inscription</th><th scope="col">État</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
+        <tbody>
+            {% for u in pager.items %}
+                <tr>
+                    <td><strong>{{ u.nomComplet }}</strong><div class="small text-muted">{{ u.email }}</div></td>
+                    <td>{{ u.typeLibelle }}{% if u.entreprise is defined and u.entreprise %}<div class="small text-muted">{{ u.entreprise.nom }}</div>{% endif %}</td>
+                    <td>{{ u.createdAt|date('d/m/Y') }}</td>
+                    <td>
+                        {% if not u.active %}<span class="jf-badge jf-badge--danger">Suspendu</span>
+                        {% elseif not u.verified %}<span class="jf-badge jf-badge--warning">E-mail non vérifié</span>
+                        {% else %}<span class="jf-badge jf-badge--success">Actif</span>{% endif %}
+                    </td>
+                    <td class="text-end">
+                        {% if u.id != app.user.id %}
+                            {{ ui.csrf_bouton(path('app_admin_utilisateur_toggle', {id: u.id}), 'user-toggle' ~ u.id, u.active ? 'Suspendre' : 'Réactiver', 'btn-quiet btn-sm', u.active ? 'Suspendre le compte de ' ~ u.nomComplet ~ ' ?' : null) }}
+                        {% endif %}
+                    </td>
+                </tr>
+            {% else %}
+                <tr><td colspan="5" class="text-center text-muted py-4">Aucun utilisateur ne correspond.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{{ include('_partials/_pagination.html.twig', {pager: pager, route: 'app_admin_utilisateurs'}) }}
+{% endblock %}

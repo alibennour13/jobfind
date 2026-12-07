@@ -1,0 +1,10 @@
+{% extends 'base.html.twig' %}
+{% block title %}Page introuvable{% endblock %}
+{% block body %}
+<div class="container py-5 text-center" style="max-width: 40rem">
+    <p class="jf-titre display-3 mb-0">404</p>
+    <h1 class="h2">Cette page n'existe pas ou plus</h1>
+    <p class="text-muted">L'offre a peut-être été retirée par le recruteur. Les offres ouvertes sont toutes dans la recherche.</p>
+    <a class="btn btn-primary" href="{{ path('app_offre_index') }}">Voir les offres</a>
+</div>
+{% endblock %}

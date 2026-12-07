@@ -1,0 +1,19 @@
+{# Carte d'offre. Variables : offre, (optionnel) titre_niveau = 'h2' | 'h3' #}
+{% import '_partials/_macros.html.twig' as ui %}
+{% set niveau = titre_niveau ?? 'h3' %}
+<article class="jf-offre">
+    {{ ui.logo(offre.entreprise) }}
+    <div>
+        <{{ niveau }} class="jf-offre__titre"><a href="{{ path('app_offre_show', {id: offre.id}) }}">{{ offre.titre }}</a></{{ niveau }}>
+        <span class="jf-offre__entreprise">{{ offre.entreprise.nom }}</span>
+        <div class="jf-offre__meta">
+            {{ ui.contrat(offre.typeContrat) }}
+            <span><i class="bi bi-geo-alt" aria-hidden="true"></i>{{ offre.ville }}{{ offre.teletravail ? ' · télétravail possible' }}</span>
+            {% if offre.fourchetteSalaire %}<span><i class="bi bi-cash-stack" aria-hidden="true"></i>{{ offre.fourchetteSalaire }}</span>{% endif %}
+            <span><i class="bi bi-mortarboard" aria-hidden="true"></i>{{ offre.experienceRequise == 0 ? 'Débutant accepté' : offre.experienceRequise ~ ' an' ~ (offre.experienceRequise > 1 ? 's') ~ ' d\'expérience' }}</span>
+        </div>
+    </div>
+    <span class="jf-offre__date">
+        {% if offre.datePublication %}<time datetime="{{ offre.datePublication|date('Y-m-d') }}">{{ offre.datePublication|il_y_a }}</time>{% endif %}
+    </span>
+</article>

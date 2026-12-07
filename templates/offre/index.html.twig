@@ -1,0 +1,52 @@
+{% extends 'base.html.twig' %}
+{% import '_partials/_macros.html.twig' as ui %}
+
+{% block title %}{{ search.q ? search.q ~ ' – ' }}Offres d'emploi{% endblock %}
+
+{% block body %}
+<div class="container py-4">
+    <div class="jf-entete-page">
+        <div>
+            <h1>Offres d'emploi</h1>
+            <p role="status">{{ pager.total }} offre{{ pager.total > 1 ? 's' }} ouverte{{ pager.total > 1 ? 's' }}{{ not search.estVide ? ' correspondant à vos critères' }}</p>
+        </div>
+        {% if is_granted('ROLE_CANDIDAT') and not search.estVide %}
+            <a class="btn btn-quiet" href="{{ path('app_candidat_alertes', {q: search.q, ville: search.ville}) }}">
+                <i class="bi bi-bell me-1" aria-hidden="true"></i>Créer une alerte pour cette recherche
+            </a>
+        {% endif %}
+    </div>
+
+    <div class="row g-4">
+        <aside class="col-lg-3" aria-labelledby="titre-filtres">
+            <h2 id="titre-filtres" class="h4 visually-hidden">Filtres</h2>
+            {{ form_start(form, {attr: {class: 'jf-bloc', role: 'search'}}) }}
+                {{ form_row(form.q) }}
+                {{ form_row(form.ville) }}
+                {{ form_row(form.categorie) }}
+                {{ form_row(form.typeContrat) }}
+                {{ form_row(form.experienceMax) }}
+                {{ form_row(form.salaireMin) }}
+                {{ form_row(form.teletravail) }}
+                {{ form_row(form.tri) }}
+                <div class="d-grid gap-2">
+                    <button type="submit" class="btn btn-primary">Appliquer les filtres</button>
+                    {% if not search.estVide %}
+                        <a href="{{ path('app_offre_index') }}" class="btn btn-link">Effacer les filtres</a>
+                    {% endif %}
+                </div>
+            {{ form_end(form, {render_rest: false}) }}
+        </aside>
+
+        <section class="col-lg-9" aria-label="Résultats">
+            {% for offre in pager.items %}
+                {{ include('_partials/_offre_card.html.twig', {offre: offre, titre_niveau: 'h2'}) }}
+            {% else %}
+                {{ ui.vide('bi-search', 'Aucune offre ne correspond', 'Retirez un filtre ou élargissez la ville pour voir plus de résultats.', path('app_offre_index'), 'Voir toutes les offres') }}
+            {% endfor %}
+
+            {{ include('_partials/_pagination.html.twig', {pager: pager, route: 'app_offre_index'}) }}
+        </section>
+    </div>
+</div>
+{% endblock %}

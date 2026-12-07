@@ -1,5 +1,11 @@
 twig:
     file_name_pattern: '*.twig'
+    form_themes: ['bootstrap_5_layout.html.twig']
+    date:
+        format: 'd/m/Y H:i'
+        timezone: 'Africa/Tunis'
+    globals:
+        app_nom: 'JobFind'
 
 when@test:
     twig:

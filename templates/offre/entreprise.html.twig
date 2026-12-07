@@ -1,0 +1,25 @@
+{% extends 'base.html.twig' %}
+{% import '_partials/_macros.html.twig' as ui %}
+
+{% block title %}{{ entreprise.nom }} recrute{% endblock %}
+
+{% block body %}
+<div class="container py-4">
+    <header class="d-flex gap-3 align-items-center mb-4">
+        {{ ui.logo(entreprise, 'l') }}
+        <div>
+            <h1 class="mb-1">{{ entreprise.nom }}</h1>
+            <span class="text-muted">{{ entreprise.secteur }} · {{ entreprise.taille }} salariés · {{ entreprise.ville }}</span>
+            {% if entreprise.siteWeb %}· <a href="{{ entreprise.siteWeb }}" rel="noopener" target="_blank">Site web<span class="visually-hidden"> (nouvel onglet)</span></a>{% endif %}
+        </div>
+    </header>
+    {% if entreprise.description %}<div class="jf-description mb-4">{{ entreprise.description }}</div>{% endif %}
+
+    <h2 class="mb-3">{{ offres|length }} offre{{ offres|length > 1 ? 's' }} ouverte{{ offres|length > 1 ? 's' }}</h2>
+    {% for offre in offres %}
+        {{ include('_partials/_offre_card.html.twig', {offre: offre}) }}
+    {% else %}
+        {{ ui.vide('bi-briefcase', 'Aucune offre ouverte', 'Cette entreprise ne recrute pas en ce moment. Créez une alerte pour être prévenu.', path('app_offre_index'), 'Voir les autres offres') }}
+    {% endfor %}
+</div>
+{% endblock %}

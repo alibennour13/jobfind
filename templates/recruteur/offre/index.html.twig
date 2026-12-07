@@ -1,0 +1,63 @@
+{% extends 'recruteur/_layout.html.twig' %}
+{% import '_partials/_macros.html.twig' as ui %}
+
+{% block title %}Mes offres{% endblock %}
+
+{% block espace %}
+<div class="jf-entete-page">
+    <div><h1>Mes offres</h1><p>{{ pager.total }} offre{{ pager.total > 1 ? 's' }}{{ statutActif ? ' – ' ~ statutActif.label|lower }}</p></div>
+    <a class="btn btn-primary" href="{{ path('app_recruteur_offre_new') }}"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Nouvelle offre</a>
+</div>
+
+<nav class="jf-filtres" aria-label="Filtrer par statut">
+    <a href="{{ path('app_recruteur_offres') }}" {% if not statutActif %}aria-current="page"{% endif %}>Toutes</a>
+    {% for statut in enum_cases('App\\Enum\\StatutOffre') %}
+        <a href="{{ path('app_recruteur_offres', {statut: statut.value}) }}" {% if statutActif == statut %}aria-current="page"{% endif %}>{{ statut.label }}<span class="jf-compteur">{{ stats[statut.value] }}</span></a>
+    {% endfor %}
+</nav>
+
+{% if pager.items is empty %}
+    {{ ui.vide('bi-briefcase', 'Aucune offre ici', 'Rédigez votre première offre : vous pourrez l\'enregistrer en brouillon avant de la publier.', path('app_recruteur_offre_new'), 'Nouvelle offre') }}
+{% else %}
+    <div class="jf-table-wrap">
+        <table class="table jf-table align-middle">
+            <thead>
+                <tr><th scope="col">Offre</th><th scope="col">Statut</th><th scope="col" class="text-end">Candidatures</th><th scope="col" class="text-end">Vues</th><th scope="col">Date limite</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr>
+            </thead>
+            <tbody>
+                {% for offre in pager.items %}
+                    <tr>
+                        <td>
+                            <a class="fw-bold" href="{{ path('app_recruteur_offre_edit', {id: offre.id}) }}">{{ offre.titre }}</a>
+                            <div class="small text-muted">{{ offre.typeContrat.label }} · {{ offre.ville }} · {{ offre.categorie.nom }}</div>
+                        </td>
+                        <td>{{ ui.badge(offre.statutEffectif) }}</td>
+                        <td class="text-end"><a href="{{ path('app_recruteur_candidatures', {offre: offre.id}) }}">{{ offre.nbCandidatures }}</a></td>
+                        <td class="text-end">{{ offre.nbVues }}</td>
+                        <td>{{ offre.dateExpiration|date('d/m/Y') }}</td>
+                        <td class="text-end text-nowrap">
+                            <div class="dropdown">
+                                <button class="btn btn-quiet btn-sm dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">Actions<span class="visually-hidden"> pour {{ offre.titre }}</span></button>
+                                <div class="dropdown-menu dropdown-menu-end p-2">
+                                    <a class="dropdown-item" href="{{ path('app_offre_show', {id: offre.id}) }}">Aperçu</a>
+                                    <a class="dropdown-item" href="{{ path('app_recruteur_offre_edit', {id: offre.id}) }}">Modifier</a>
+                                    {% if offre.statut.value == 'brouillon' %}
+                                        {{ ui.csrf_bouton(path('app_recruteur_offre_publier', {id: offre.id}), 'publier' ~ offre.id, 'Publier', 'dropdown-item') }}
+                                    {% endif %}
+                                    {% if offre.statut.value == 'publiee' %}
+                                        {{ ui.csrf_bouton(path('app_recruteur_offre_archiver', {id: offre.id}), 'archiver' ~ offre.id, 'Archiver', 'dropdown-item', 'Archiver cette offre ? Elle ne sera plus visible.') }}
+                                    {% endif %}
+                                    {% if is_granted('OFFRE_DELETE', offre) %}
+                                        {{ ui.csrf_bouton(path('app_recruteur_offre_delete', {id: offre.id}), 'supprimer' ~ offre.id, 'Supprimer', 'dropdown-item text-danger', 'Supprimer définitivement cette offre ?') }}
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {{ include('_partials/_pagination.html.twig', {pager: pager, route: 'app_recruteur_offres'}) }}
+{% endif %}
+{% endblock %}

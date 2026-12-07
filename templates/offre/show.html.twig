@@ -1,0 +1,106 @@
+{% extends 'base.html.twig' %}
+{% import '_partials/_macros.html.twig' as ui %}
+
+{% block title %}{{ offre.titre }} chez {{ offre.entreprise.nom }}{% endblock %}
+{% block description %}{{ offre.typeContrat.label }} à {{ offre.ville }} – {{ offre.description|slice(0, 150) }}{% endblock %}
+
+{% block body %}
+<div class="container py-4">
+    <nav aria-label="Fil d'Ariane">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ path('app_offre_index') }}">Offres</a></li>
+            <li class="breadcrumb-item"><a href="{{ path('app_offre_index', {categorie: offre.categorie.id}) }}">{{ offre.categorie.nom }}</a></li>
+            <li class="breadcrumb-item active" aria-current="page">{{ offre.titre }}</li>
+        </ol>
+    </nav>
+
+    {% if not offre.estOuverte %}
+        <div class="alert alert-warning jf-flash" role="status">
+            Cette offre n'est pas visible publiquement ({{ offre.statutEffectif.label|lower }}).
+        </div>
+    {% endif %}
+
+    <div class="row g-4">
+        <article class="col-lg-8">
+            <header class="d-flex gap-3 align-items-start mb-4">
+                {{ ui.logo(offre.entreprise, 'l') }}
+                <div>
+                    <h1 class="mb-1">{{ offre.titre }}</h1>
+                    <a class="fw-bold" href="{{ path('app_entreprise_show', {slug: offre.entreprise.slug}) }}">{{ offre.entreprise.nom }}</a>
+                    <span class="text-muted">· {{ offre.entreprise.secteur }}</span>
+                </div>
+            </header>
+
+            <dl class="row jf-bloc mx-0 mb-4">
+                <div class="col-6 col-md-3"><dt class="text-muted fw-normal">Contrat</dt><dd class="fw-bold mb-0">{{ offre.typeContrat.label }}</dd></div>
+                <div class="col-6 col-md-3"><dt class="text-muted fw-normal">Lieu</dt><dd class="fw-bold mb-0">{{ offre.ville }}{{ offre.teletravail ? ' + télétravail' }}</dd></div>
+                <div class="col-6 col-md-3 mt-3 mt-md-0"><dt class="text-muted fw-normal">Salaire</dt><dd class="fw-bold mb-0">{{ offre.fourchetteSalaire ?? 'Non communiqué' }}</dd></div>
+                <div class="col-6 col-md-3 mt-3 mt-md-0"><dt class="text-muted fw-normal">Expérience</dt><dd class="fw-bold mb-0">{{ offre.experienceRequise == 0 ? 'Débutant accepté' : offre.experienceRequise ~ ' an' ~ (offre.experienceRequise > 1 ? 's') ~ ' min.' }}</dd></div>
+            </dl>
+
+            <h2 class="h3">Le poste</h2>
+            <div class="jf-description mb-4">{{ offre.description }}</div>
+
+            {% if offre.competences is not empty %}
+                <h2 class="h3">Compétences recherchées</h2>
+                {% set miennes = is_granted('ROLE_CANDIDAT') ? app.user.competences.toArray|map(c => c.id) : [] %}
+                <p class="mb-1">
+                    {% for competence in offre.competences %}
+                        <span class="jf-puce{{ competence.id in miennes ? ' jf-puce--commune' }}">
+                            {% if competence.id in miennes %}<i class="bi bi-check2 me-1" aria-hidden="true"></i><span class="visually-hidden">Vous maîtrisez : </span>{% endif %}{{ competence.nom }}
+                        </span>
+                    {% endfor %}
+                </p>
+                {% if miennes is not empty %}<p class="small text-muted">En vert : les compétences de votre profil.</p>{% endif %}
+            {% endif %}
+
+            <p class="text-muted mt-4 small">
+                Publiée {{ offre.datePublication ? offre.datePublication|il_y_a : '—' }} · {{ offre.nbVues }} vue{{ offre.nbVues > 1 ? 's' }}
+                {% if app.user and not is_granted('OFFRE_EDIT', offre) %}
+                    · <a href="{{ path('app_offre_signaler', {id: offre.id}) }}">Signaler cette offre</a>
+                {% endif %}
+            </p>
+        </article>
+
+        <aside class="col-lg-4">
+            <div class="jf-bloc position-sticky" style="top: 1rem">
+                <p class="mb-3">
+                    <strong>Candidatures jusqu'au {{ offre.dateExpiration|date('d/m/Y') }}</strong><br>
+                    <span class="text-muted">{{ offre.nbCandidatures }} candidature{{ offre.nbCandidatures > 1 ? 's' }} reçue{{ offre.nbCandidatures > 1 ? 's' }}</span>
+                </p>
+
+                {% if is_granted('OFFRE_EDIT', offre) %}
+                    <a class="btn btn-primary w-100 mb-2" href="{{ path('app_recruteur_offre_edit', {id: offre.id}) }}">Modifier l'offre</a>
+                    <a class="btn btn-quiet w-100" href="{{ path('app_recruteur_candidatures', {offre: offre.id}) }}">Voir les candidatures</a>
+                {% elseif dejaPostule %}
+                    <p class="jf-badge jf-badge--success mb-2"><i class="bi bi-check-circle" aria-hidden="true"></i>Vous avez postulé</p>
+                    <a class="btn btn-quiet w-100" href="{{ path('app_candidat_candidatures') }}">Suivre ma candidature</a>
+                {% elseif not app.user %}
+                    <a class="btn btn-primary btn-lg w-100 mb-2" href="{{ path('app_login', {_target_path: path('app_offre_postuler', {id: offre.id})}) }}">Se connecter pour postuler</a>
+                    <p class="small text-muted mb-0">Pas encore de compte ? <a href="{{ path('app_register') }}">Inscrivez-vous en 1 minute</a>.</p>
+                {% elseif is_granted('OFFRE_APPLY', offre) %}
+                    <a class="btn btn-primary btn-lg w-100" href="{{ path('app_offre_postuler', {id: offre.id}) }}">Postuler</a>
+                {% endif %}
+
+                {% if is_granted('ROLE_CANDIDAT') %}
+                    <form method="post" action="{{ path('app_offre_favori', {id: offre.id}) }}" class="mt-2">
+                        <input type="hidden" name="_token" value="{{ csrf_token('favori' ~ offre.id) }}">
+                        <input type="hidden" name="_redirect" value="{{ path('app_offre_show', {id: offre.id}) }}">
+                        <button class="btn btn-quiet w-100" aria-pressed="{{ estFavori ? 'true' : 'false' }}">
+                            <i class="bi {{ estFavori ? 'bi-bookmark-fill' : 'bi-bookmark' }} me-1" aria-hidden="true"></i>
+                            {{ estFavori ? 'Retirer des favoris' : 'Enregistrer' }}
+                        </button>
+                    </form>
+                {% endif %}
+            </div>
+
+            {% if similaires is not empty %}
+                <h2 class="h4 mt-4">Offres similaires</h2>
+                {% for similaire in similaires %}
+                    {{ include('_partials/_offre_card.html.twig', {offre: similaire}) }}
+                {% endfor %}
+            {% endif %}
+        </aside>
+    </div>
+</div>
+{% endblock %}

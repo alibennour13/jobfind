@@ -1,0 +1,20 @@
+{% extends 'base.html.twig' %}
+{% set route = app.current_route %}
+
+{% block body %}
+<div class="container jf-espace">
+    <nav class="jf-sous-nav" aria-label="Administration">
+        <p class="jf-sous-nav__titre">Administration</p>
+        {% for item in [
+            {route: 'app_admin_dashboard', icone: 'bi-bar-chart', label: 'Statistiques'},
+            {route: 'app_admin_utilisateurs', icone: 'bi-people', label: 'Utilisateurs'},
+            {route: 'app_admin_offres', icone: 'bi-briefcase', label: 'Offres'},
+            {route: 'app_admin_signalements', icone: 'bi-flag', label: 'Signalements'},
+            {route: 'app_admin_categories', icone: 'bi-tags', label: 'Catégories'},
+        ] %}
+            <a href="{{ path(item.route) }}" {% if route == item.route %}aria-current="page"{% endif %}><i class="bi {{ item.icone }}" aria-hidden="true"></i>{{ item.label }}</a>
+        {% endfor %}
+    </nav>
+    <div>{% block espace %}{% endblock %}</div>
+</div>
+{% endblock %}

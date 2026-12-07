@@ -1,0 +1,126 @@
+@startuml JobFind_CasUtilisation
+' ============================================================
+'  JobFind - Diagramme de cas d'utilisation
+'  Rendu : plantuml -tpng diagramme_cas_utilisation.puml
+'          ou https://www.plantuml.com/plantuml
+' ============================================================
+left to right direction
+skinparam shadowing false
+skinparam defaultFontName Helvetica
+skinparam packageStyle rectangle
+skinparam actorStyle awesome
+skinparam usecase {
+  BackgroundColor White
+  BorderColor #1F4E79
+  ArrowColor #333333
+}
+skinparam rectangle {
+  BorderColor #1F4E79
+}
+skinparam package {
+  BackgroundColor #F4F8FC
+  BorderColor #B8CCE0
+  FontColor #555555
+}
+
+title JobFind - Diagramme de cas d'utilisation
+
+actor "Visiteur" as Visiteur
+actor "Candidat" as Candidat
+actor "Recruteur" as Recruteur
+actor "Administrateur" as Admin
+actor "Service e-mail" as Mail <<système>>
+
+' Un candidat est un visiteur authentifié
+Visiteur <|-- Candidat
+
+rectangle "Système JobFind" {
+
+  package "Consultation publique" {
+    usecase "Consulter les offres" as UC01
+    usecase "Rechercher et filtrer\nles offres" as UC02
+    usecase "Créer un compte" as UC03
+    usecase "Vérifier l'e-mail" as UCV
+  }
+
+  package "Cas communs" {
+    usecase "S'authentifier" as UC04
+    usecase "Réinitialiser le\nmot de passe" as UC05
+    usecase "Échanger des messages" as UC16
+  }
+
+  package "Espace candidat" {
+    usecase "Gérer son profil et son CV" as UC06
+    usecase "Postuler à une offre" as UC07 #DCE9F5;line.bold
+    usecase "Joindre un CV" as UCCV
+    usecase "Suivre ses candidatures" as UC08
+    usecase "Gérer ses favoris" as UC09
+    usecase "Créer une alerte emploi" as UC10
+  }
+
+  package "Espace recruteur" {
+    usecase "Gérer la fiche entreprise" as UC11
+    usecase "Gérer ses offres (CRUD)" as UC12
+    usecase "Consulter les\ncandidatures reçues" as UC13
+    usecase "Changer le statut\nd'une candidature" as UC14
+    usecase "Planifier un entretien" as UC15
+    usecase "Notifier le candidat" as UCN
+  }
+
+  package "Administration" {
+    usecase "Gérer les utilisateurs" as UC17
+    usecase "Modérer les offres\net signalements" as UC18
+    usecase "Gérer catégories\net compétences" as UC19
+    usecase "Consulter les statistiques" as UC20
+  }
+}
+
+' ---------- Associations acteurs ----------
+Visiteur --> UC01
+Visiteur --> UC02
+Visiteur --> UC03
+
+Candidat --> UC04
+Candidat --> UC06
+Candidat --> UC07
+Candidat --> UC08
+Candidat --> UC09
+Candidat --> UC10
+Candidat --> UC16
+
+UC04 <-- Recruteur
+UC11 <-- Recruteur
+UC12 <-- Recruteur
+UC13 <-- Recruteur
+UC14 <-- Recruteur
+UC16 <-- Recruteur
+
+UC04 <-- Admin
+UC17 <-- Admin
+UC18 <-- Admin
+UC19 <-- Admin
+UC20 <-- Admin
+
+UCV <-- Mail
+UCN <-- Mail
+
+' ---------- Relations include / extend ----------
+UC03 ..> UCV : <<include>>
+UC07 ..> UCCV : <<include>>
+UC07 ..> UC04 : <<include>>
+UC06 ..> UC04 : <<include>>
+UC12 ..> UC04 : <<include>>
+UC14 ..> UCN : <<include>>
+
+UC02 ..> UC01 : <<extend>>
+UC05 ..> UC04 : <<extend>>
+UC14 ..> UC13 : <<extend>>
+UC15 ..> UC14 : <<extend>>
+
+note bottom of UC04
+  Tous les cas des espaces candidat,
+  recruteur et administration
+  incluent « S'authentifier ».
+end note
+
+@enduml

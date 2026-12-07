@@ -1,0 +1,22 @@
+{# Fil de messages d'une candidature. Variables : candidature, messageForm #}
+<section class="jf-bloc mt-4" id="messages" aria-labelledby="titre-messages">
+    <h2 class="h4" id="titre-messages">Messages</h2>
+    {% if candidature.messages is empty %}
+        <p class="text-muted">Aucun message pour l'instant. Utilisez ce fil pour poser une question ou préciser une information.</p>
+    {% else %}
+        <div class="jf-fil mb-3" role="log" aria-live="polite">
+            {% for message in candidature.messages %}
+                {% set moi = message.expediteur.id == app.user.id %}
+                <div class="jf-msg{{ moi ? ' jf-msg--moi' }}">
+                    <span class="visually-hidden">{{ moi ? 'Vous' : message.expediteur.nomComplet }} :</span>
+                    {{ message.contenu|nl2br }}
+                    <span class="jf-msg__meta">{{ moi ? 'Vous' : message.expediteur.nomComplet }}, {{ message.dateEnvoi|il_y_a }}</span>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+    {{ form_start(messageForm) }}
+        {{ form_row(messageForm.contenu) }}
+        <button class="btn btn-primary"><i class="bi bi-send me-1" aria-hidden="true"></i>Envoyer le message</button>
+    {{ form_end(messageForm) }}
+</section>

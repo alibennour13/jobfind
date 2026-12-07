@@ -1,0 +1,8 @@
+# Réglages propres à JobFind (complète framework.yaml généré par Symfony).
+framework:
+    default_locale: fr
+    enabled_locales: ['fr']
+    # Messages de validation et de sécurité en français
+    translator:
+        default_path: '%kernel.project_dir%/translations'
+        fallbacks: ['fr']

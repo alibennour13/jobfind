@@ -1,0 +1,33 @@
+{% extends 'candidat/_layout.html.twig' %}
+{% import '_partials/_macros.html.twig' as ui %}
+
+{% block title %}Alertes emploi{% endblock %}
+
+{% block espace %}
+<div class="jf-entete-page"><div><h1>Alertes emploi</h1><p>Recevez par e-mail les nouvelles offres qui correspondent à vos critères.</p></div></div>
+
+<div class="row g-4">
+    <div class="col-xl-7">
+        {% for alerte in alertes %}
+            <div class="jf-bloc d-flex flex-wrap gap-3 align-items-center mb-2">
+                <div class="flex-grow-1">
+                    <strong>{{ alerte.resume }}</strong><br>
+                    <span class="text-muted small">{{ alerte.frequence == 'hebdomadaire' ? 'Chaque semaine' : 'Chaque jour' }}{{ alerte.dernierEnvoi ? ' · dernier envoi ' ~ alerte.dernierEnvoi|il_y_a }}</span>
+                </div>
+                <span class="jf-badge jf-badge--{{ alerte.isActive ? 'success' : 'muted' }}">{{ alerte.isActive ? 'Active' : 'En pause' }}</span>
+                {{ ui.csrf_bouton(path('app_candidat_alerte_toggle', {id: alerte.id}), 'alerte-toggle' ~ alerte.id, alerte.isActive ? 'Mettre en pause' : 'Réactiver') }}
+                {{ ui.csrf_bouton(path('app_candidat_alerte_delete', {id: alerte.id}), 'alerte-delete' ~ alerte.id, '<i class="bi bi-trash" aria-hidden="true"></i><span class="visually-hidden">Supprimer l\'alerte</span>', 'btn-quiet btn-sm', 'Supprimer cette alerte ?') }}
+            </div>
+        {% else %}
+            {{ ui.vide('bi-bell', 'Aucune alerte', 'Créez une alerte avec le formulaire : vous serez prévenu dès qu\'une offre correspond.', null, null) }}
+        {% endfor %}
+    </div>
+    <div class="col-xl-5">
+        {{ form_start(form, {attr: {class: 'jf-bloc'}}) }}
+            <h2 class="h4">Nouvelle alerte</h2>
+            {{ form_widget(form) }}
+            <button class="btn btn-primary w-100">Créer l'alerte</button>
+        {{ form_end(form) }}
+    </div>
+</div>
+{% endblock %}

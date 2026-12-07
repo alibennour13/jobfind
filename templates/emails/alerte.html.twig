@@ -1,0 +1,12 @@
+{% extends 'emails/_layout.html.twig' %}
+{% block contenu %}
+    <p>Bonjour {{ alerte.candidat.prenom }},</p>
+    <h1 style="font-size:20px;margin:0 0 12px">{{ total }} nouvelle{{ total > 1 ? 's' }} offre{{ total > 1 ? 's' }} pour « {{ alerte.resume }} »</h1>
+    {% for offre in offres %}
+        <p style="margin:0 0 14px;padding-bottom:14px;border-bottom:1px solid #D9E0EA">
+            <a href="{{ url('app_offre_show', {id: offre.id}) }}" style="color:#1C5FA8;font-weight:bold;font-size:16px">{{ offre.titre }}</a><br>
+            {{ offre.entreprise.nom }} – {{ offre.typeContrat.label }} – {{ offre.ville }}
+        </p>
+    {% endfor %}
+    <p style="font-size:14px;color:#4A5A70">Gérer mes alertes : <a href="{{ url('app_candidat_alertes') }}">{{ url('app_candidat_alertes') }}</a></p>
+{% endblock %}

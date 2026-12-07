@@ -1,0 +1,30 @@
+{% extends 'recruteur/_layout.html.twig' %}
+{% import '_partials/_macros.html.twig' as ui %}
+
+{% block title %}Fiche entreprise{% endblock %}
+
+{% block espace %}
+<div class="jf-entete-page">
+    <div>
+        <h1>{{ entreprise.id ? 'Fiche entreprise' : 'Présentez votre entreprise' }}</h1>
+        <p>Ces informations apparaissent sur chacune de vos offres.</p>
+    </div>
+</div>
+
+{{ form_start(form, {attr: {class: 'jf-bloc', novalidate: 'novalidate'}}) }}
+    <div class="row g-3">
+        <div class="col-md-8">{{ form_row(form.nom) }}</div>
+        <div class="col-md-4">{{ form_row(form.taille) }}</div>
+        <div class="col-md-6">{{ form_row(form.secteur) }}</div>
+        <div class="col-md-6">{{ form_row(form.siteWeb) }}</div>
+        <div class="col-md-4">{{ form_row(form.ville) }}</div>
+        <div class="col-md-8">{{ form_row(form.adresse) }}</div>
+    </div>
+    {{ form_row(form.description) }}
+    <div class="d-flex gap-3 align-items-start">
+        {% if entreprise.id %}{{ ui.logo(entreprise, 'l') }}{% endif %}
+        <div class="flex-grow-1">{{ form_row(form.logo) }}</div>
+    </div>
+    <button class="btn btn-primary btn-lg mt-2">Enregistrer</button>
+{{ form_end(form) }}
+{% endblock %}

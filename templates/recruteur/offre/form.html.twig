@@ -1,0 +1,52 @@
+{% extends 'recruteur/_layout.html.twig' %}
+
+{% block title %}{{ offre.id ? 'Modifier l\'offre' : 'Nouvelle offre' }}{% endblock %}
+
+{% block espace %}
+<div class="jf-entete-page">
+    <div>
+        <h1>{{ offre.id ? offre.titre : 'Nouvelle offre' }}</h1>
+        <p>{{ offre.id ? 'Statut : ' ~ offre.statutEffectif.label|lower ~ '.' : 'Enregistrez un brouillon ou publiez directement.' }}</p>
+    </div>
+    {% if offre.id %}<a class="btn btn-quiet" href="{{ path('app_offre_show', {id: offre.id}) }}">Aperçu</a>{% endif %}
+</div>
+
+{{ form_start(form, {attr: {class: 'jf-bloc', novalidate: 'novalidate'}}) }}
+    {{ form_errors(form) }}
+    <div class="jf-form-section">
+        <h2 class="h4 mb-3">Le poste</h2>
+        {{ form_row(form.titre) }}
+        <div class="row g-3">
+            <div class="col-md-6">{{ form_row(form.categorie) }}</div>
+            <div class="col-md-6">{{ form_row(form.typeContrat) }}</div>
+            <div class="col-md-6">{{ form_row(form.ville) }}</div>
+            <div class="col-md-6 d-flex align-items-end">{{ form_row(form.teletravail) }}</div>
+        </div>
+        {{ form_row(form.description) }}
+    </div>
+    <div class="jf-form-section">
+        <h2 class="h4 mb-3">Conditions</h2>
+        <div class="row g-3">
+            <div class="col-md-4">{{ form_row(form.salaireMin) }}</div>
+            <div class="col-md-4">{{ form_row(form.salaireMax) }}</div>
+            <div class="col-md-4">{{ form_row(form.experienceRequise) }}</div>
+            <div class="col-md-4">{{ form_row(form.dateExpiration) }}</div>
+        </div>
+    </div>
+    <div class="jf-form-section">
+        <fieldset>
+            <legend class="h4 mb-3">{{ form.competences.vars.label }}</legend>
+            <div class="jf-choix-competences">{{ form_widget(form.competences) }}</div>
+        </fieldset>
+    </div>
+    <div class="d-flex flex-wrap gap-2 mt-4">
+        {% if offre.statut.value != 'publiee' %}
+            <button class="btn btn-primary btn-lg" name="action" value="publier">Publier l'offre</button>
+            <button class="btn btn-quiet btn-lg" name="action" value="brouillon">Enregistrer le brouillon</button>
+        {% else %}
+            <button class="btn btn-primary btn-lg" name="action" value="enregistrer">Enregistrer les modifications</button>
+        {% endif %}
+        <a class="btn btn-link" href="{{ path('app_recruteur_offres') }}">Annuler</a>
+    </div>
+{{ form_end(form) }}
+{% endblock %}

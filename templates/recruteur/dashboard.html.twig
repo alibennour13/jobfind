@@ -1,0 +1,57 @@
+{% extends 'recruteur/_layout.html.twig' %}
+{% import '_partials/_macros.html.twig' as ui %}
+
+{% block title %}Tableau de bord recruteur{% endblock %}
+
+{% block espace %}
+<div class="jf-entete-page">
+    <div>
+        <h1>{{ entreprise.nom }}</h1>
+        <p>{{ statsCandidatures.en_attente }} candidature{{ statsCandidatures.en_attente > 1 ? 's' }} en attente de réponse.</p>
+    </div>
+    <a class="btn btn-quiet" href="{{ path('app_entreprise_show', {slug: entreprise.slug}) }}">Voir la page publique</a>
+</div>
+
+<div class="jf-kpis mb-4">
+    <a class="jf-kpi" href="{{ path('app_recruteur_offres', {statut: 'publiee'}) }}"><span class="jf-kpi__valeur">{{ statsOffres.publiee }}</span><span class="jf-kpi__libelle">Offres en ligne</span></a>
+    <a class="jf-kpi" href="{{ path('app_recruteur_offres', {statut: 'brouillon'}) }}"><span class="jf-kpi__valeur">{{ statsOffres.brouillon }}</span><span class="jf-kpi__libelle">Brouillons</span></a>
+    <a class="jf-kpi" href="{{ path('app_recruteur_candidatures', {statut: 'en_attente'}) }}"><span class="jf-kpi__valeur">{{ statsCandidatures.en_attente }}</span><span class="jf-kpi__libelle">À traiter</span></a>
+    <a class="jf-kpi" href="{{ path('app_recruteur_candidatures', {statut: 'entretien'}) }}"><span class="jf-kpi__valeur">{{ statsCandidatures.entretien }}</span><span class="jf-kpi__libelle">Entretiens</span></a>
+    <a class="jf-kpi" href="{{ path('app_recruteur_candidatures', {statut: 'acceptee'}) }}"><span class="jf-kpi__valeur">{{ statsCandidatures.acceptee }}</span><span class="jf-kpi__libelle">Recrutements</span></a>
+</div>
+
+<div class="row g-4">
+    <section class="col-xl-7" aria-labelledby="titre-dernieres">
+        <h2 id="titre-dernieres" class="h3">Dernières candidatures</h2>
+        {% if dernieres is empty %}
+            {{ ui.vide('bi-inbox', 'Aucune candidature reçue', 'Publiez une offre : les candidatures arriveront ici.', path('app_recruteur_offre_new'), 'Publier une offre') }}
+        {% else %}
+            <div class="jf-table-wrap">
+                <table class="table jf-table">
+                    <thead><tr><th scope="col">Candidat</th><th scope="col">Offre</th><th scope="col">Statut</th></tr></thead>
+                    <tbody>
+                        {% for c in dernieres %}
+                            <tr>
+                                <td><a class="fw-bold" href="{{ path('app_recruteur_candidature_show', {id: c.id}) }}">{{ c.candidat.nomComplet }}</a><br><span class="small text-muted">{{ c.datePostulation|il_y_a }}</span></td>
+                                <td>{{ c.offre.titre }}</td>
+                                <td>{{ ui.badge(c.statut) }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% endif %}
+    </section>
+    <section class="col-xl-5" aria-labelledby="titre-actives">
+        <h2 id="titre-actives" class="h3">Offres en ligne</h2>
+        {% for offre in offresActives %}
+            <div class="jf-bloc mb-2 py-3">
+                <a class="fw-bold" href="{{ path('app_recruteur_offre_edit', {id: offre.id}) }}">{{ offre.titre }}</a>
+                <div class="small text-muted">{{ offre.nbCandidatures }} candidature{{ offre.nbCandidatures > 1 ? 's' }} · {{ offre.nbVues }} vues · jusqu'au {{ offre.dateExpiration|date('d/m') }}</div>
+            </div>
+        {% else %}
+            <p class="text-muted">Aucune offre en ligne.</p>
+        {% endfor %}
+    </section>
+</div>
+{% endblock %}

@@ -1,0 +1,38 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Notifications{% endblock %}
+
+{% block body %}
+<div class="container py-4" style="max-width: 48rem">
+    <div class="jf-entete-page">
+        <div><h1>Notifications</h1><p>{{ nb_notifications() }} non lue{{ nb_notifications() > 1 ? 's' }}</p></div>
+        {% if nb_notifications() %}
+            <form method="post" action="{{ path('app_notifications_tout_lire') }}">
+                <input type="hidden" name="_token" value="{{ csrf_token('notifications-tout-lire') }}">
+                <button class="btn btn-quiet">Tout marquer comme lu</button>
+            </form>
+        {% endif %}
+    </div>
+
+    <ul class="list-unstyled">
+        {% for n in notifications %}
+            <li class="jf-bloc mb-2 py-3 d-flex gap-3 align-items-start{{ not n.lue ? ' border-primary' }}">
+                <i class="bi {{ n.lue ? 'bi-bell' : 'bi-bell-fill text-primary' }} mt-1" aria-hidden="true"></i>
+                <div class="flex-grow-1">
+                    <strong>{{ n.titre }}</strong>{% if not n.lue %}<span class="visually-hidden"> (non lue)</span>{% endif %}
+                    <p class="mb-1">{{ n.contenu }}</p>
+                    <span class="small text-muted">{{ n.createdAt|il_y_a }}</span>
+                </div>
+                {% if n.lien %}
+                    <form method="post" action="{{ path('app_notification_ouvrir', {id: n.id}) }}">
+                        <input type="hidden" name="_token" value="{{ csrf_token('notification' ~ n.id) }}">
+                        <button class="btn btn-quiet btn-sm">Ouvrir<span class="visually-hidden"> : {{ n.titre }}</span></button>
+                    </form>
+                {% endif %}
+            </li>
+        {% else %}
+            <li class="jf-bloc jf-bloc--plat jf-vide"><i class="bi bi-bell" aria-hidden="true"></i><p>Vous n'avez aucune notification. Elles apparaîtront ici à chaque étape de vos candidatures.</p></li>
+        {% endfor %}
+    </ul>
+</div>
+{% endblock %}

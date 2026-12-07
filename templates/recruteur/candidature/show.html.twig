@@ -1,0 +1,90 @@
+{% extends 'recruteur/_layout.html.twig' %}
+{% import '_partials/_macros.html.twig' as ui %}
+{% set c = candidature.candidat %}
+
+{% block title %}{{ c.nomComplet }} – {{ candidature.offre.titre }}{% endblock %}
+
+{% block espace %}
+<a href="{{ path('app_recruteur_candidatures', {offre: candidature.offre.id}) }}"><i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Candidatures pour « {{ candidature.offre.titre }} »</a>
+
+<div class="jf-entete-page mt-3">
+    <div class="d-flex gap-3 align-items-center">
+        <span class="jf-avatar" style="width:3.5rem;height:3.5rem;font-size:1.2rem" aria-hidden="true">{{ c.initiales }}</span>
+        <div>
+            <h1 class="h2">{{ c.nomComplet }}</h1>
+            <p>{{ c.titreProfil ?? 'Candidat' }}{{ c.ville ? ' · ' ~ c.ville }} · {{ c.anneesExperience }} an{{ c.anneesExperience > 1 ? 's' }} d'expérience</p>
+        </div>
+    </div>
+    <a class="btn btn-primary" href="{{ path('app_candidature_cv', {id: candidature.id}) }}" target="_blank" rel="noopener"><i class="bi bi-file-earmark-pdf me-1" aria-hidden="true"></i>Ouvrir le CV<span class="visually-hidden"> (nouvel onglet)</span></a>
+</div>
+
+<section class="jf-bloc mb-4" aria-labelledby="titre-suivi">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 id="titre-suivi" class="h4 mb-0">Avancement</h2>
+        {{ ui.badge(candidature.statut) }}
+    </div>
+    {{ ui.suivi(candidature, false) }}
+</section>
+
+<div class="row g-4">
+    <div class="col-xl-7">
+        <section class="jf-bloc mb-4" aria-labelledby="titre-lettre">
+            <h2 id="titre-lettre" class="h4">Lettre de motivation</h2>
+            <div class="jf-description">{{ candidature.lettreMotivation }}</div>
+        </section>
+        <section class="jf-bloc" aria-labelledby="titre-profil">
+            <h2 id="titre-profil" class="h4">Profil</h2>
+            <p class="mb-2"><i class="bi bi-envelope me-2" aria-hidden="true"></i><a href="mailto:{{ c.email }}">{{ c.email }}</a>
+                {% if c.telephone %}<br><i class="bi bi-telephone me-2" aria-hidden="true"></i><a href="tel:{{ c.telephone|replace({' ': ''}) }}">{{ c.telephone }}</a>{% endif %}</p>
+            {% if c.resume %}<p>{{ c.resume }}</p>{% endif %}
+            {% set requises = candidature.offre.competences.toArray|map(x => x.id) %}
+            {% if c.competences is not empty %}
+                <h3 class="h6 mt-3">Compétences</h3>
+                {% for comp in c.competences %}<span class="jf-puce{{ comp.id in requises ? ' jf-puce--commune' }}">{{ comp.nom }}</span>{% endfor %}
+                <p class="small text-muted mb-0">En vert : compétences demandées dans l'offre.</p>
+            {% endif %}
+            {% if c.experiences is not empty %}
+                <h3 class="h6 mt-3">Expériences</h3>
+                <ul class="mb-0">{% for x in c.experiences %}<li>{{ x.poste }}, {{ x.entrepriseNom }} ({{ x.dateDebut|date('Y') }}–{{ x.dateFin ? x.dateFin|date('Y') : 'aujourd\'hui' }})</li>{% endfor %}</ul>
+            {% endif %}
+            {% if c.formations is not empty %}
+                <h3 class="h6 mt-3">Formation</h3>
+                <ul class="mb-0">{% for f in c.formations %}<li>{{ f.diplome }}, {{ f.etablissement }} ({{ f.anneeObtention }})</li>{% endfor %}</ul>
+            {% endif %}
+        </section>
+    </div>
+
+    <div class="col-xl-5">
+        {% if is_granted('CANDIDATURE_MANAGE', candidature) %}
+            <section class="jf-bloc mb-4" aria-labelledby="titre-decision">
+                <h2 id="titre-decision" class="h4">Changer le statut</h2>
+                {{ form_start(statutForm) }}
+                    {{ form_row(statutForm.statut) }}
+                    <button class="btn btn-primary w-100">Mettre à jour et prévenir le candidat</button>
+                {{ form_end(statutForm) }}
+            </section>
+            <section class="jf-bloc mb-4" aria-labelledby="titre-planifier">
+                <h2 id="titre-planifier" class="h4">{{ candidature.entretien ? 'Entretien planifié' : 'Planifier un entretien' }}</h2>
+                {% if candidature.entretien %}
+                    <p class="mb-0"><strong>{{ candidature.entretien.dateHeure|date('d/m/Y à H\\hi') }}</strong> – {{ candidature.entretien.typeLibelle }}<br>
+                        {{ candidature.entretien.type == 'visio' ? candidature.entretien.lienVisio : candidature.entretien.lieu }}</p>
+                {% else %}
+                    {{ form_start(entretienForm, {attr: {novalidate: 'novalidate'}}) }}
+                        {{ form_errors(entretienForm) }}
+                        {{ form_row(entretienForm.dateHeure) }}
+                        {{ form_row(entretienForm.type) }}
+                        <div data-entretien-champ="presentiel">{{ form_row(entretienForm.lieu) }}</div>
+                        <div data-entretien-champ="visio">{{ form_row(entretienForm.lienVisio) }}</div>
+                        {{ form_row(entretienForm.commentaire) }}
+                        <button class="btn btn-primary w-100">Planifier et prévenir le candidat</button>
+                    {{ form_end(entretienForm) }}
+                {% endif %}
+            </section>
+        {% else %}
+            <div class="jf-bloc mb-4"><p class="mb-0">Cette candidature est clôturée ({{ candidature.statut.label|lower }}).</p></div>
+        {% endif %}
+    </div>
+</div>
+
+{{ include('_partials/_messages.html.twig') }}
+{% endblock %}

@@ -1,0 +1,53 @@
+{% extends 'recruteur/_layout.html.twig' %}
+{% import '_partials/_macros.html.twig' as ui %}
+
+{% block title %}Candidatures{% endblock %}
+
+{% block espace %}
+<div class="jf-entete-page">
+    <div><h1>Candidatures</h1><p>{{ pager.total }} résultat{{ pager.total > 1 ? 's' }}{{ offreActive ? ' pour « ' ~ offreActive.titre ~ ' »' }}</p></div>
+    <form method="get" class="d-flex gap-2 align-items-end">
+        {% if statutActif %}<input type="hidden" name="statut" value="{{ statutActif.value }}">{% endif %}
+        <div>
+            <label for="filtre-offre" class="form-label small">Offre</label>
+            <select id="filtre-offre" name="offre" class="form-select">
+                <option value="">Toutes les offres</option>
+                {% for o in offres %}<option value="{{ o.id }}" {% if offreActive and offreActive.id == o.id %}selected{% endif %}>{{ o.titre }}</option>{% endfor %}
+            </select>
+        </div>
+        <button class="btn btn-quiet">Filtrer</button>
+    </form>
+</div>
+
+<nav class="jf-filtres" aria-label="Filtrer par statut">
+    <a href="{{ path('app_recruteur_candidatures', {offre: offreActive.id ?? null}) }}" {% if not statutActif %}aria-current="page"{% endif %}>Toutes</a>
+    {% for statut in enum_cases('App\\Enum\\StatutCandidature') %}
+        <a href="{{ path('app_recruteur_candidatures', {statut: statut.value, offre: offreActive.id ?? null}) }}" {% if statutActif == statut %}aria-current="page"{% endif %}>{{ statut.label }}<span class="jf-compteur">{{ stats[statut.value] }}</span></a>
+    {% endfor %}
+</nav>
+
+{% if pager.items is empty %}
+    {{ ui.vide('bi-inbox', 'Aucune candidature', 'Aucune candidature ne correspond à ce filtre.', path('app_recruteur_candidatures'), 'Voir toutes les candidatures') }}
+{% else %}
+    <div class="jf-table-wrap">
+        <table class="table jf-table">
+            <thead><tr><th scope="col">Candidat</th><th scope="col">Offre</th><th scope="col">Reçue</th><th scope="col">Avancement</th><th scope="col">Statut</th></tr></thead>
+            <tbody>
+                {% for c in pager.items %}
+                    <tr>
+                        <td>
+                            <a class="fw-bold" href="{{ path('app_recruteur_candidature_show', {id: c.id}) }}">{{ c.candidat.nomComplet }}</a>
+                            <div class="small text-muted">{{ c.candidat.titreProfil ?? '—' }}</div>
+                        </td>
+                        <td>{{ c.offre.titre }}</td>
+                        <td class="text-nowrap">{{ c.datePostulation|date('d/m/Y') }}</td>
+                        <td style="min-width: 9rem">{{ ui.suivi(c, true) }}</td>
+                        <td>{{ ui.badge(c.statut) }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {{ include('_partials/_pagination.html.twig', {pager: pager, route: 'app_recruteur_candidatures'}) }}
+{% endif %}
+{% endblock %}

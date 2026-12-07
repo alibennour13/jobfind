@@ -1,0 +1,19 @@
+{% extends 'candidat/_layout.html.twig' %}
+{% import '_partials/_macros.html.twig' as ui %}
+
+{% block title %}Offres enregistrées{% endblock %}
+
+{% block espace %}
+<div class="jf-entete-page"><div><h1>Offres enregistrées</h1><p>Gardez ici les offres à relire avant de postuler.</p></div></div>
+{% for favori in favoris %}
+    <div class="position-relative">
+        {{ include('_partials/_offre_card.html.twig', {offre: favori.offre, titre_niveau: 'h2'}) }}
+        <div class="d-flex justify-content-end gap-2 mt-2 mb-3">
+            {% if not favori.offre.estOuverte %}<span class="jf-badge jf-badge--warning me-auto">Offre fermée</span>{% endif %}
+            {{ ui.csrf_bouton(path('app_offre_favori', {id: favori.offre.id}), 'favori' ~ favori.offre.id, 'Retirer', 'btn-quiet btn-sm', null, {_redirect: path('app_candidat_favoris')}) }}
+        </div>
+    </div>
+{% else %}
+    {{ ui.vide('bi-bookmark', 'Aucune offre enregistrée', 'Utilisez le bouton « Enregistrer » sur une offre pour la retrouver ici.', path('app_offre_index'), 'Parcourir les offres') }}
+{% endfor %}
+{% endblock %}

@@ -1,0 +1,73 @@
+{% extends 'admin/_layout.html.twig' %}
+{% import '_partials/_macros.html.twig' as ui %}
+
+{% block title %}Administration{% endblock %}
+
+{% block espace %}
+<div class="jf-entete-page"><div><h1>Statistiques</h1><p>Activité de la plateforme au {{ 'now'|date('d/m/Y') }}.</p></div></div>
+
+<div class="jf-kpis mb-4">
+    <a class="jf-kpi" href="{{ path('app_admin_utilisateurs', {type: 'candidat'}) }}"><span class="jf-kpi__valeur">{{ kpis.candidats }}</span><span class="jf-kpi__libelle">Candidats</span></a>
+    <a class="jf-kpi" href="{{ path('app_admin_utilisateurs', {type: 'recruteur'}) }}"><span class="jf-kpi__valeur">{{ kpis.recruteurs }}</span><span class="jf-kpi__libelle">Recruteurs</span></a>
+    <div class="jf-kpi"><span class="jf-kpi__valeur">{{ kpis.entreprises }}</span><span class="jf-kpi__libelle">Entreprises</span></div>
+    <a class="jf-kpi" href="{{ path('app_admin_offres', {statut: 'publiee'}) }}"><span class="jf-kpi__valeur">{{ kpis.offresOuvertes }}</span><span class="jf-kpi__libelle">Offres ouvertes</span></a>
+    <div class="jf-kpi"><span class="jf-kpi__valeur">{{ kpis.candidatures }}</span><span class="jf-kpi__libelle">Candidatures</span></div>
+    <a class="jf-kpi" href="{{ path('app_admin_signalements') }}"><span class="jf-kpi__valeur{{ kpis.signalements ? ' text-danger' }}">{{ kpis.signalements }}</span><span class="jf-kpi__libelle">Signalements ouverts</span></a>
+</div>
+
+<section class="jf-bloc mb-4" aria-labelledby="titre-histo">
+    {% set totalMois = candidaturesParJour|reduce((a, j) => a + j.total, 0) %}
+    {% set maxJour = max(candidaturesParJour|map(j => j.total)|merge([1])) %}
+    <h2 id="titre-histo" class="h4 mb-1">{{ totalMois }} candidature{{ totalMois > 1 ? 's' }} sur les 30 derniers jours</h2>
+    <p class="text-muted small">Une barre par jour, du plus ancien (à gauche) à aujourd'hui.</p>
+    <div class="jf-histo" role="img" aria-label="Candidatures par jour sur 30 jours, total {{ totalMois }}">
+        {% for j in candidaturesParJour %}
+            <span style="height: {{ (j.total / maxJour * 100)|round }}%" title="{{ j.jour|date('d/m') }} : {{ j.total }}"></span>
+        {% endfor %}
+    </div>
+    <div class="d-flex justify-content-between small text-muted mt-1">
+        <span>{{ (candidaturesParJour|first).jour|date('d/m') }}</span><span>{{ (candidaturesParJour|last).jour|date('d/m') }}</span>
+    </div>
+</section>
+
+<div class="row g-4">
+    <section class="col-xl-7" aria-labelledby="titre-categories">
+        <div class="jf-bloc h-100">
+            <h2 id="titre-categories" class="h4">Offres ouvertes par catégorie</h2>
+            {% set maxCat = max(offresParCategorie|map(l => l.total)|merge([1])) %}
+            <ul class="jf-barres mt-3">
+                {% for ligne in offresParCategorie %}
+                    <li>
+                        <span>{{ ligne.label }}</span>
+                        <span class="jf-barres__piste" aria-hidden="true"><span class="jf-barres__valeur" style="width: {{ (ligne.total / maxCat * 100)|round }}%"></span></span>
+                        <span class="jf-barres__nombre">{{ ligne.total }}</span>
+                    </li>
+                {% else %}
+                    <li class="text-muted">Aucune offre ouverte.</li>
+                {% endfor %}
+            </ul>
+        </div>
+    </section>
+    <section class="col-xl-5" aria-labelledby="titre-statuts">
+        <div class="jf-bloc h-100">
+            <h2 id="titre-statuts" class="h4">Candidatures par statut</h2>
+            <table class="table jf-table mt-2">
+                <caption class="visually-hidden">Nombre de candidatures par statut</caption>
+                <tbody>
+                    {% for statut in enum_cases('App\\Enum\\StatutCandidature') %}
+                        <tr><th scope="row" class="fw-normal">{{ ui.badge(statut) }}</th><td class="text-end fw-bold">{{ candidaturesParStatut[statut.value] }}</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            <h2 class="h4 mt-4">Offres par statut</h2>
+            <table class="table jf-table mt-2">
+                <tbody>
+                    {% for statut in enum_cases('App\\Enum\\StatutOffre') %}
+                        <tr><th scope="row" class="fw-normal">{{ ui.badge(statut) }}</th><td class="text-end fw-bold">{{ offresParStatut[statut.value] }}</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+</div>
+{% endblock %}

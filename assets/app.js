@@ -1,10 +1,26 @@
-import './stimulus_bootstrap.js';
 /*
- * Welcome to your app's main JavaScript file!
- *
- * This file will be included onto the page via the importmap() Twig function,
- * which should already be in your base.html.twig.
+ * Point d'entrée JS (AssetMapper / importmap).
+ * Bootstrap (CSS + JS) est chargé depuis le CDN dans base.html.twig.
  */
 import './styles/app.css';
 
-console.log('This log comes from assets/app.js - welcome to AssetMapper! 🎉');
+// Confirmation des actions destructrices : <form data-confirm="Supprimer cette offre ?">
+document.addEventListener('submit', (event) => {
+    const message = event.target.dataset?.confirm;
+    if (message && !window.confirm(message)) {
+        event.preventDefault();
+    }
+});
+
+// Formulaire d'entretien : n'afficher que le champ utile (lieu ou lien visio).
+const syncEntretien = () => {
+    const choix = document.querySelector('input[name="entretien[type]"]:checked');
+    if (!choix) return;
+    document.querySelectorAll('[data-entretien-champ]').forEach((bloc) => {
+        bloc.hidden = bloc.dataset.entretienChamp !== choix.value;
+    });
+};
+document.addEventListener('change', (e) => {
+    if (e.target.name === 'entretien[type]') syncEntretien();
+});
+document.addEventListener('DOMContentLoaded', syncEntretien);

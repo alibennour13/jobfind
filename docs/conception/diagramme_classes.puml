@@ -1,0 +1,296 @@
+@startuml JobFind_Classes
+' ============================================================
+'  JobFind - Diagramme de classes (entités Doctrine, Symfony 7)
+'  Rendu : plantuml -tpng diagramme_classes.puml
+' ============================================================
+skinparam shadowing false
+skinparam defaultFontName Helvetica
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+skinparam nodesep 60
+skinparam ranksep 70
+skinparam class {
+  BackgroundColor White
+  BorderColor #1F4E79
+  HeaderBackgroundColor #1F4E79
+  HeaderFontColor White
+  ArrowColor #333333
+}
+skinparam enum {
+  BackgroundColor #F2F2F2
+  BorderColor #5B6770
+}
+hide circle
+hide empty members
+
+title JobFind - Diagramme de classes
+
+' ======================= Utilisateurs =======================
+abstract class User <<Entity>> {
+  - id : int
+  - email : string {unique}
+  - password : string
+  - roles : array
+  - nom : string
+  - prenom : string
+  - telephone : ?string
+  - isVerified : bool
+  - isActive : bool
+  - createdAt : DateTimeImmutable
+  --
+  + getUserIdentifier() : string
+  + getRoles() : array
+  + getNomComplet() : string
+}
+
+class Candidat <<Entity>> {
+  - titreProfil : ?string
+  - adresse : ?string
+  - ville : ?string
+  - dateNaissance : ?Date
+  - anneesExperience : int
+  - cvFilename : ?string
+  - resume : ?text
+  --
+  + postuler(o : Offre) : Candidature
+  + aDejaPostule(o : Offre) : bool
+  + ajouterFavori(o : Offre) : ?Favori
+  + getCompletionProfil() : int
+}
+
+class Recruteur <<Entity>> {
+  - poste : ?string
+  --
+  + publierOffre(o : Offre) : void
+  + peutGerer(o : Offre) : bool
+}
+
+class Administrateur <<Entity>> {
+  - niveauAcces : int
+  --
+  + bloquerUtilisateur(u : User) : void
+  + modererOffre(o : Offre) : void
+}
+
+' ======================= Entreprise & offres =======================
+class Entreprise <<Entity>> {
+  - id : int
+  - nom : string
+  - slug : string
+  - description : text
+  - secteur : string
+  - taille : string
+  - siteWeb : ?string
+  - logoFilename : ?string
+  - adresse : string
+  - ville : string
+  - createdAt : DateTimeImmutable
+  --
+  + getNbOffresActives() : int
+}
+
+class Offre <<Entity>> #DCE9F5 {
+  - id : int
+  - titre : string
+  - slug : string
+  - description : text
+  - typeContrat : TypeContrat
+  - ville : string
+  - salaireMin : ?int
+  - salaireMax : ?int
+  - experienceRequise : int
+  - teletravail : bool
+  - statut : StatutOffre
+  - datePublication : ?DateTimeImmutable
+  - dateExpiration : Date
+  - nbVues : int
+  - createdAt : DateTimeImmutable
+  - updatedAt : DateTimeImmutable
+  --
+  + publier() : void
+  + archiver() : void
+  + estExpiree() : bool
+  + estOuverte() : bool
+  + getStatutEffectif() : StatutOffre
+  + incrementerVues() : void
+  + getNbCandidatures() : int
+}
+
+class Categorie <<Entity>> {
+  - id : int
+  - nom : string {unique}
+  - slug : string
+  - icone : string
+}
+
+class Competence <<Entity>> {
+  - id : int
+  - nom : string {unique}
+}
+
+' ======================= Profil candidat =======================
+class Experience <<Entity>> {
+  - id : int
+  - poste : string
+  - entrepriseNom : string
+  - dateDebut : Date
+  - dateFin : ?Date
+  - description : ?text
+  --
+  + getDuree() : int
+}
+
+class Formation <<Entity>> {
+  - id : int
+  - diplome : string
+  - etablissement : string
+  - anneeObtention : int
+}
+
+class Alerte <<Entity>> {
+  - id : int
+  - motsCles : ?string
+  - ville : ?string
+  - typeContrat : ?TypeContrat
+  - frequence : string
+  - isActive : bool
+  - createdAt : DateTimeImmutable
+  - dernierEnvoi : ?DateTimeImmutable
+  --
+  + correspond(o : Offre) : bool
+  + estDue() : bool
+}
+
+class Favori <<Entity>> {
+  - id : int
+  - createdAt : DateTimeImmutable
+}
+
+' ======================= Recrutement =======================
+class Candidature <<Entity>> #DCE9F5 {
+  - id : int
+  - lettreMotivation : text
+  - cvFilename : string
+  - statut : StatutCandidature
+  - datePostulation : DateTimeImmutable
+  - dateMiseAJour : ?DateTimeImmutable
+  --
+  + changerStatut(s : StatutCandidature) : void
+  + estCloturee() : bool
+  + planifierEntretien(e : Entretien) : void
+  + ajouterMessage(u : User, contenu : string) : Message
+}
+
+class Entretien <<Entity>> {
+  - id : int
+  - dateHeure : DateTimeImmutable
+  - type : string
+  - lieu : ?string
+  - lienVisio : ?string
+  - commentaire : ?text
+  --
+  + estPasse() : bool
+}
+
+class Message <<Entity>> {
+  - id : int
+  - contenu : text
+  - dateEnvoi : DateTimeImmutable
+  - isLu : bool
+  --
+  + marquerLu() : void
+}
+
+class Notification <<Entity>> {
+  - id : int
+  - titre : string
+  - contenu : text
+  - lien : ?string
+  - isLue : bool
+  - createdAt : DateTimeImmutable
+  --
+  + marquerLue() : void
+}
+
+class Signalement <<Entity>> {
+  - id : int
+  - motif : string
+  - description : ?text
+  - statut : string
+  - createdAt : DateTimeImmutable
+  --
+  + traiter() : void
+}
+
+' ======================= Énumérations =======================
+enum TypeContrat {
+  CDI
+  CDD
+  STAGE
+  ALTERNANCE
+  FREELANCE
+  INTERIM
+}
+
+enum StatutOffre {
+  BROUILLON
+  PUBLIEE
+  EXPIREE
+  ARCHIVEE
+}
+
+enum StatutCandidature {
+  EN_ATTENTE
+  EN_COURS
+  ENTRETIEN
+  ACCEPTEE
+  REFUSEE
+}
+
+' ======================= Héritage (JOINED) =======================
+User <|-- Candidat
+User <|-- Recruteur
+User <|-- Administrateur
+
+' ======================= Associations =======================
+Entreprise "1" -- "1..*" Recruteur : emploie >
+Entreprise "1" *-- "0..*" Offre : publie >
+Recruteur "1" -- "0..*" Offre : rédige >
+Categorie "1" -- "0..*" Offre : classe >
+Offre "0..*" -- "0..*" Competence : exige >
+Candidat "0..*" -- "0..*" Competence : maîtrise >
+
+Candidat "1" *-- "0..*" Experience
+Candidat "1" *-- "0..*" Formation
+Candidat "1" *-- "0..*" Alerte
+Categorie "0..1" -- "0..*" Alerte
+
+Candidat "1" -- "0..*" Candidature : dépose >
+Offre "1" *-- "0..*" Candidature : reçoit >
+Candidature "1" *-- "0..1" Entretien
+Candidature "1" *-- "0..*" Message
+User "1" -- "0..*" Message : envoie >
+
+Candidat "1" -- "0..*" Favori
+Offre "1" -- "0..*" Favori
+
+User "1" *-- "0..*" Notification
+User "1" -- "0..*" Signalement : émet >
+Offre "1" -- "0..*" Signalement : vise >
+
+' ======================= Dépendances vers les enums =======================
+Offre ..> TypeContrat
+Offre ..> StatutOffre
+Alerte ..> TypeContrat
+Candidature ..> StatutCandidature
+
+note right of Candidature
+  UniqueConstraint(candidat, offre) :
+  une seule candidature par offre.
+end note
+
+note right of Favori
+  UniqueConstraint(candidat, offre)
+end note
+
+@enduml

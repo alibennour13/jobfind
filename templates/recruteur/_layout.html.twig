@@ -1,0 +1,24 @@
+{% extends 'base.html.twig' %}
+{% set route = app.current_route %}
+
+{% block body %}
+<div class="container jf-espace">
+    <nav class="jf-sous-nav" aria-label="Espace recruteur">
+        <p class="jf-sous-nav__titre">{{ app.user.entreprise.nom ?? 'Espace recruteur' }}</p>
+        {% for item in [
+            {route: 'app_recruteur_dashboard', icone: 'bi-grid', label: 'Tableau de bord', actif: ['app_recruteur_dashboard']},
+            {route: 'app_recruteur_offres', icone: 'bi-briefcase', label: 'Mes offres', actif: ['app_recruteur_offres', 'app_recruteur_offre_new', 'app_recruteur_offre_edit']},
+            {route: 'app_recruteur_candidatures', icone: 'bi-people', label: 'Candidatures', actif: ['app_recruteur_candidatures', 'app_recruteur_candidature_show']},
+            {route: 'app_recruteur_entreprise', icone: 'bi-building', label: 'Fiche entreprise', actif: ['app_recruteur_entreprise']},
+        ] %}
+            <a href="{{ path(item.route) }}" {% if route in item.actif %}aria-current="page"{% endif %}>
+                <i class="bi {{ item.icone }}" aria-hidden="true"></i>{{ item.label }}
+            </a>
+        {% endfor %}
+        {% if app.user.entreprise %}
+            <a href="{{ path('app_recruteur_offre_new') }}" class="btn btn-primary mt-lg-3 text-white justify-content-center"><i class="bi bi-plus-lg" aria-hidden="true"></i>Publier une offre</a>
+        {% endif %}
+    </nav>
+    <div>{% block espace %}{% endblock %}</div>
+</div>
+{% endblock %}

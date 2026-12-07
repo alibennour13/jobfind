@@ -1,0 +1,86 @@
+{% extends 'base.html.twig' %}
+{% import '_partials/_macros.html.twig' as ui %}
+
+{% block title %}Emplois et stages pour ingénieurs et techniciens{% endblock %}
+{% block flash %}{% endblock %}
+
+{% block body %}
+<section class="jf-hero" aria-labelledby="titre-hero">
+    <div class="container">
+        <div class="container-flash">{{ include('_partials/_flash.html.twig') }}</div>
+        <h1 id="titre-hero">Le bon poste, sans chercher partout.</h1>
+        <p class="jf-hero__intro mt-3 mb-0">
+            {{ stats.offres }} offres ouvertes chez {{ stats.entreprises }} entreprises tunisiennes.
+            Postulez avec votre CV en un clic et suivez chaque étape jusqu'à la réponse.
+        </p>
+    </div>
+</section>
+
+<div class="container">
+    {{ form_start(searchForm, {attr: {class: 'jf-recherche', role: 'search', 'aria-label': 'Rechercher une offre'}}) }}
+        <div class="jf-recherche__champ">
+            {{ form_label(searchForm.q) }}
+            <i class="bi bi-search" aria-hidden="true"></i>
+            {{ form_widget(searchForm.q) }}
+        </div>
+        <div class="jf-recherche__champ">
+            {{ form_label(searchForm.ville) }}
+            <i class="bi bi-geo-alt" aria-hidden="true"></i>
+            {{ form_widget(searchForm.ville) }}
+        </div>
+        <button type="submit" class="btn btn-primary btn-lg">Rechercher</button>
+    {{ form_end(searchForm, {render_rest: false}) }}
+</div>
+
+<div class="container py-5">
+    <section aria-labelledby="titre-dernieres" class="mb-5">
+        <div class="d-flex justify-content-between align-items-end mb-3">
+            <h2 id="titre-dernieres" class="mb-0">Publiées récemment</h2>
+            <a href="{{ path('app_offre_index') }}" class="fw-bold">Voir toutes les offres</a>
+        </div>
+        {% for offre in dernieresOffres %}
+            {{ include('_partials/_offre_card.html.twig', {offre: offre}) }}
+        {% else %}
+            {{ ui.vide('bi-briefcase', 'Aucune offre pour le moment', 'Les premières offres arrivent bientôt. Créez une alerte pour être prévenu.', null, null) }}
+        {% endfor %}
+    </section>
+
+    <section aria-labelledby="titre-categories" class="mb-5">
+        <h2 id="titre-categories" class="mb-3">Parcourir par domaine</h2>
+        <div class="jf-categories">
+            {% for ligne in categories %}
+                <a class="jf-categorie" href="{{ path('app_offre_index', {categorie: ligne.categorie.id}) }}">
+                    <i class="bi {{ ligne.categorie.icone }}" aria-hidden="true"></i>
+                    <span>{{ ligne.categorie.nom }}<small>{{ ligne.nbOffres }} offre{{ ligne.nbOffres > 1 ? 's' }}</small></span>
+                </a>
+            {% endfor %}
+        </div>
+    </section>
+
+    {% if entreprises is not empty %}
+        <section aria-labelledby="titre-entreprises" class="mb-5">
+            <h2 id="titre-entreprises" class="mb-3">Ils recrutent en ce moment</h2>
+            <ul class="list-unstyled row g-3">
+                {% for ligne in entreprises %}
+                    <li class="col-sm-6 col-lg-4">
+                        <a href="{{ path('app_entreprise_show', {slug: ligne.entreprise.slug}) }}" class="jf-categorie">
+                            {{ ui.logo(ligne.entreprise) }}
+                            <span>{{ ligne.entreprise.nom }}<small>{{ ligne.nbOffres }} offre{{ ligne.nbOffres > 1 ? 's' }} · {{ ligne.entreprise.ville }}</small></span>
+                        </a>
+                    </li>
+                {% endfor %}
+            </ul>
+        </section>
+    {% endif %}
+
+    {% if not app.user %}
+        <section class="jf-bandeau d-md-flex justify-content-between align-items-center gap-4" aria-labelledby="titre-recruteurs">
+            <div>
+                <h2 id="titre-recruteurs">Vous recrutez ?</h2>
+                <p class="mb-md-0 texte-mesure">Publiez vos offres gratuitement, recevez des candidatures avec CV et gérez les entretiens depuis un seul tableau de bord.</p>
+            </div>
+            <a class="btn btn-primary btn-lg flex-shrink-0" href="{{ path('app_register', {profil: 'recruteur'}) }}">Créer un compte recruteur</a>
+        </section>
+    {% endif %}
+</div>
+{% endblock %}

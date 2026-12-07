@@ -1,0 +1,22 @@
+{% extends 'base.html.twig' %}
+{% set route = app.current_route %}
+
+{% block body %}
+<div class="container jf-espace">
+    <nav class="jf-sous-nav" aria-label="Espace candidat">
+        <p class="jf-sous-nav__titre">Espace candidat</p>
+        {% for item in [
+            {route: 'app_candidat_dashboard', icone: 'bi-grid', label: 'Tableau de bord'},
+            {route: 'app_candidat_candidatures', icone: 'bi-send', label: 'Mes candidatures'},
+            {route: 'app_candidat_favoris', icone: 'bi-bookmark', label: 'Offres enregistrées'},
+            {route: 'app_candidat_alertes', icone: 'bi-bell', label: 'Alertes emploi'},
+            {route: 'app_candidat_profil', icone: 'bi-person', label: 'Mon profil et CV'},
+        ] %}
+            <a href="{{ path(item.route) }}" {% if route == item.route or (item.route == 'app_candidat_candidatures' and route == 'app_candidat_candidature_show') %}aria-current="page"{% endif %}>
+                <i class="bi {{ item.icone }}" aria-hidden="true"></i>{{ item.label }}
+            </a>
+        {% endfor %}
+    </nav>
+    <div>{% block espace %}{% endblock %}</div>
+</div>
+{% endblock %}

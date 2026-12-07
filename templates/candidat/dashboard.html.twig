@@ -1,0 +1,66 @@
+{% extends 'candidat/_layout.html.twig' %}
+{% import '_partials/_macros.html.twig' as ui %}
+
+{% block title %}Tableau de bord{% endblock %}
+
+{% block espace %}
+<div class="jf-entete-page">
+    <div>
+        <h1>Bonjour {{ candidat.prenom }}</h1>
+        <p>{{ stats.entretien ? 'Vous avez ' ~ stats.entretien ~ ' entretien' ~ (stats.entretien > 1 ? 's') ~ ' en cours.' : 'Voici où en sont vos candidatures.' }}</p>
+    </div>
+    <a class="btn btn-primary" href="{{ path('app_offre_index') }}">Chercher une offre</a>
+</div>
+
+{% if candidat.completionProfil < 100 %}
+    <div class="jf-bloc d-md-flex align-items-center gap-4 mb-4">
+        <div class="flex-grow-1">
+            <h2 class="h4 mb-1">Profil complété à {{ candidat.completionProfil }} %</h2>
+            <p class="mb-2 text-muted">Un profil complet avec un CV permet de postuler en un clic et améliore les recommandations.</p>
+            <div class="progress" role="progressbar" aria-label="Complétion du profil" aria-valuenow="{{ candidat.completionProfil }}" aria-valuemin="0" aria-valuemax="100" style="height: .6rem">
+                <div class="progress-bar" style="width: {{ candidat.completionProfil }}%"></div>
+            </div>
+        </div>
+        <a class="btn btn-quiet mt-3 mt-md-0" href="{{ path('app_candidat_profil') }}">Compléter mon profil</a>
+    </div>
+{% endif %}
+
+<div class="jf-kpis mb-4">
+    {% for statut in enum_cases('App\\Enum\\StatutCandidature') %}
+        <a class="jf-kpi" href="{{ path('app_candidat_candidatures', {statut: statut.value}) }}">
+            <span class="jf-kpi__valeur">{{ stats[statut.value] }}</span>
+            <span class="jf-kpi__libelle">{{ statut.label }}</span>
+        </a>
+    {% endfor %}
+</div>
+
+<section class="mb-5" aria-labelledby="titre-recentes">
+    <div class="d-flex justify-content-between align-items-end mb-3">
+        <h2 id="titre-recentes" class="mb-0">Candidatures récentes</h2>
+        {% if dernieres is not empty %}<a class="fw-bold" href="{{ path('app_candidat_candidatures') }}">Tout voir</a>{% endif %}
+    </div>
+    {% for candidature in dernieres %}
+        <article class="jf-offre">
+            {{ ui.logo(candidature.offre.entreprise) }}
+            <div>
+                <h3 class="jf-offre__titre"><a href="{{ path('app_candidat_candidature_show', {id: candidature.id}) }}">{{ candidature.offre.titre }}</a></h3>
+                <span class="jf-offre__entreprise">{{ candidature.offre.entreprise.nom }}</span>
+                <div class="mt-2">{{ ui.suivi(candidature, true) }}</div>
+            </div>
+            <div class="text-end">{{ ui.badge(candidature.statut) }}<div class="jf-offre__date mt-1">{{ candidature.datePostulation|il_y_a }}</div></div>
+        </article>
+    {% else %}
+        {{ ui.vide('bi-send', 'Aucune candidature envoyée', 'Trouvez une offre qui vous correspond et postulez avec le CV de votre profil.', path('app_offre_index'), 'Parcourir les offres') }}
+    {% endfor %}
+</section>
+
+{% if recommandees is not empty %}
+    <section aria-labelledby="titre-reco">
+        <h2 id="titre-reco">Pour vous</h2>
+        <p class="text-muted">Offres qui demandent des compétences de votre profil.</p>
+        {% for offre in recommandees %}
+            {{ include('_partials/_offre_card.html.twig', {offre: offre}) }}
+        {% endfor %}
+    </section>
+{% endif %}
+{% endblock %}

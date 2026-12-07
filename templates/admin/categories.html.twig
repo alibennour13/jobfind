@@ -1,0 +1,33 @@
+{% extends 'admin/_layout.html.twig' %}
+{% import '_partials/_macros.html.twig' as ui %}
+
+{% block title %}Catégories{% endblock %}
+
+{% block espace %}
+<div class="jf-entete-page"><div><h1>Catégories</h1><p>Domaines proposés aux recruteurs et dans la recherche.</p></div></div>
+<div class="row g-4">
+    <div class="col-xl-7">
+        <div class="jf-table-wrap">
+            <table class="table jf-table">
+                <thead><tr><th scope="col">Catégorie</th><th scope="col" class="text-end">Offres ouvertes</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
+                <tbody>
+                    {% for ligne in categories %}
+                        <tr>
+                            <td><i class="bi {{ ligne.categorie.icone }} me-2 text-primary" aria-hidden="true"></i>{{ ligne.categorie.nom }}</td>
+                            <td class="text-end">{{ ligne.nbOffres }}</td>
+                            <td class="text-end">{{ ui.csrf_bouton(path('app_admin_categorie_delete', {id: ligne.categorie.id}), 'categorie' ~ ligne.categorie.id, '<i class="bi bi-trash" aria-hidden="true"></i><span class="visually-hidden">Supprimer ' ~ ligne.categorie.nom|e ~ '</span>', 'btn-quiet btn-sm', 'Supprimer cette catégorie ?') }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <div class="col-xl-5">
+        {{ form_start(form, {attr: {class: 'jf-bloc'}}) }}
+            <h2 class="h4">Nouvelle catégorie</h2>
+            {{ form_widget(form) }}
+            <button class="btn btn-primary w-100">Ajouter</button>
+        {{ form_end(form) }}
+    </div>
+</div>
+{% endblock %}

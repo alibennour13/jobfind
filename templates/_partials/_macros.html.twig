@@ -1,0 +1,57 @@
+{# Composants réutilisables. Usage : {% import '_partials/_macros.html.twig' as ui %} #}
+
+{% macro logo(entreprise, taille) %}
+    <span class="jf-logo-entreprise{{ taille == 'l' ? ' jf-logo-entreprise--l' }}" aria-hidden="true">
+        {%- if entreprise.logoFilename -%}
+            <img src="{{ asset('uploads/logos/' ~ entreprise.logoFilename) }}" alt="">
+        {%- else -%}
+            {{ entreprise.nom|slice(0, 1)|upper }}{{ (entreprise.nom|split(' ')[1] ?? '')|slice(0, 1)|upper }}
+        {%- endif -%}
+    </span>
+{% endmacro %}
+
+{% macro badge(statut) %}
+    <span class="jf-badge jf-badge--{{ statut.badge }}">
+        {%- if statut.icone is defined %}<i class="bi {{ statut.icone }}" aria-hidden="true"></i>{% endif -%}
+        {{ statut.label }}
+    </span>
+{% endmacro %}
+
+{% macro contrat(type) %}
+    <span class="jf-badge jf-badge--contrat">{{ type.label }}</span>
+{% endmacro %}
+
+{# Suivi en 4 étapes. Les statuts sont ordonnés : en_attente → en_cours → entretien → décision. #}
+{% macro suivi(candidature, mini) %}
+    {% set ordre = {en_attente: 0, en_cours: 1, entretien: 2, acceptee: 3, refusee: 3} %}
+    {% set rang = ordre[candidature.statut.value] %}
+    {% set etapes = ['Envoyée', 'Étudiée', 'Entretien', candidature.statut.value == 'refusee' ? 'Non retenue' : (candidature.statut.value == 'acceptee' ? 'Acceptée' : 'Décision')] %}
+    <ol class="jf-suivi{{ mini ? ' jf-suivi--mini' }}{{ candidature.statut.value in ['acceptee', 'refusee'] ? ' jf-suivi--' ~ candidature.statut.value }}"
+        aria-label="Avancement : {{ candidature.statut.label }}">
+        {% for etape in etapes %}
+            {% set etat = loop.index0 < rang ? 'faite' : (loop.index0 == rang ? 'active' : '') %}
+            <li class="jf-suivi__etape{{ etat ? ' jf-suivi__etape--' ~ etat }}" {% if etat == 'active' %}aria-current="step"{% endif %}>
+                {{ etape }}
+                {% if not mini and loop.index0 == 0 %}<span class="jf-suivi__detail">{{ candidature.datePostulation|date('d/m/Y') }}</span>{% endif %}
+                {% if not mini and loop.index0 == 2 and candidature.entretien %}<span class="jf-suivi__detail">{{ candidature.entretien.dateHeure|date('d/m à H\\hi') }}</span>{% endif %}
+            </li>
+        {% endfor %}
+    </ol>
+{% endmacro %}
+
+{% macro vide(icone, titre, texte, lien, libelle) %}
+    <div class="jf-bloc jf-bloc--plat jf-vide">
+        <i class="bi {{ icone }}" aria-hidden="true"></i>
+        <h2 class="h4">{{ titre }}</h2>
+        <p>{{ texte }}</p>
+        {% if lien %}<a class="btn btn-primary" href="{{ lien }}">{{ libelle }}</a>{% endif %}
+    </div>
+{% endmacro %}
+
+{% macro csrf_bouton(action, token_id, libelle, classe, confirmation, extra) %}
+    <form method="post" action="{{ action }}" class="d-inline" {% if confirmation %}data-confirm="{{ confirmation }}"{% endif %}>
+        <input type="hidden" name="_token" value="{{ csrf_token(token_id) }}">
+        {% for nom, valeur in extra ?? {} %}<input type="hidden" name="{{ nom }}" value="{{ valeur }}">{% endfor %}
+        <button type="submit" class="btn {{ classe ?? 'btn-quiet btn-sm' }}">{{ libelle|raw }}</button>
+    </form>
+{% endmacro %}

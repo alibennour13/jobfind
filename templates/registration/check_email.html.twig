@@ -1,0 +1,14 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Confirmez votre e-mail{% endblock %}
+
+{% block body %}
+<div class="jf-auth">
+    <div class="jf-auth__carte jf-bloc text-center">
+        <i class="bi bi-envelope-check display-5 text-primary" aria-hidden="true"></i>
+        <h1 class="h2 mt-2">Vérifiez votre boîte mail</h1>
+        <p>Un lien de confirmation a été envoyé à <strong>{{ email ?? 'votre adresse' }}</strong>. Cliquez dessus pour activer votre compte, puis connectez-vous.</p>
+        <p class="small text-muted mb-0">Rien reçu après quelques minutes ? Regardez dans les courriers indésirables. En développement, les e-mails s'affichent dans Mailpit : http://localhost:8025</p>
+    </div>
+</div>
+{% endblock %}

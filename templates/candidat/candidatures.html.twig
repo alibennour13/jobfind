@@ -1,0 +1,33 @@
+{% extends 'candidat/_layout.html.twig' %}
+{% import '_partials/_macros.html.twig' as ui %}
+
+{% block title %}Mes candidatures{% endblock %}
+
+{% block espace %}
+<div class="jf-entete-page"><div><h1>Mes candidatures</h1><p>{{ stats|reduce((a, b) => a + b, 0) }} candidature(s) au total.</p></div></div>
+
+<nav class="jf-filtres" aria-label="Filtrer par statut">
+    <a href="{{ path('app_candidat_candidatures') }}" {% if not statutActif %}aria-current="page"{% endif %}>Toutes</a>
+    {% for statut in enum_cases('App\\Enum\\StatutCandidature') %}
+        <a href="{{ path('app_candidat_candidatures', {statut: statut.value}) }}" {% if statutActif == statut %}aria-current="page"{% endif %}>
+            {{ statut.label }}<span class="jf-compteur">{{ stats[statut.value] }}</span>
+        </a>
+    {% endfor %}
+</nav>
+
+{% for candidature in candidatures %}
+    <article class="jf-offre">
+        {{ ui.logo(candidature.offre.entreprise) }}
+        <div>
+            <h2 class="jf-offre__titre"><a href="{{ path('app_candidat_candidature_show', {id: candidature.id}) }}">{{ candidature.offre.titre }}</a></h2>
+            <span class="jf-offre__entreprise">{{ candidature.offre.entreprise.nom }} · {{ candidature.offre.ville }}</span>
+            <div class="mt-2">{{ ui.suivi(candidature, true) }}</div>
+            {% set nonLus = candidature.nbMessagesNonLusPour(app.user) %}
+            {% if nonLus %}<p class="small fw-bold text-primary mt-2 mb-0"><i class="bi bi-chat-dots me-1" aria-hidden="true"></i>{{ nonLus }} nouveau{{ nonLus > 1 ? 'x' }} message{{ nonLus > 1 ? 's' }}</p>{% endif %}
+        </div>
+        <div class="text-end">{{ ui.badge(candidature.statut) }}<div class="jf-offre__date mt-1">Envoyée {{ candidature.datePostulation|il_y_a }}</div></div>
+    </article>
+{% else %}
+    {{ ui.vide('bi-send', statutActif ? 'Aucune candidature « ' ~ statutActif.label|lower ~ ' »' : 'Aucune candidature', 'Vos candidatures apparaîtront ici avec leur avancement.', path('app_offre_index'), 'Parcourir les offres') }}
+{% endfor %}
+{% endblock %}

@@ -1,0 +1,15 @@
+<footer class="jf-footer mt-auto">
+    <div class="container d-flex flex-column flex-md-row justify-content-between gap-3">
+        <div>
+            <a class="jf-logo fs-5" href="{{ path('app_home') }}"><span class="jf-logo__marque" aria-hidden="true"></span>JobFind</a>
+            <p class="mb-0 mt-2">Emplois, stages et alternances en Tunisie.</p>
+        </div>
+        <nav aria-label="Liens de pied de page">
+            <ul class="list-unstyled d-flex flex-wrap gap-3 mb-0">
+                <li><a href="{{ path('app_offre_index') }}">Toutes les offres</a></li>
+                <li><a href="{{ path('app_register', {profil: 'recruteur'}) }}">Publier une offre</a></li>
+                <li><a href="{{ path('app_login') }}">Connexion</a></li>
+            </ul>
+        </nav>
+    </div>
+</footer>

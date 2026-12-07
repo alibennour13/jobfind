@@ -1,0 +1,62 @@
+{% set route = app.current_route ?? '' %}
+<header class="jf-nav">
+    <nav class="navbar navbar-expand-lg container py-2" aria-label="Navigation principale">
+        <a class="jf-logo me-4" href="{{ path('app_home') }}">
+            <span class="jf-logo__marque" aria-hidden="true"></span>JobFind
+        </a>
+
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu-principal"
+                aria-controls="menu-principal" aria-expanded="false" aria-label="Ouvrir le menu">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="menu-principal">
+            <ul class="navbar-nav me-auto gap-lg-1">
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ path('app_offre_index') }}" {% if route starts with 'app_offre' %}aria-current="page"{% endif %}>Offres</a>
+                </li>
+                {% if is_granted('ROLE_CANDIDAT') %}
+                    <li class="nav-item"><a class="nav-link" href="{{ path('app_candidat_candidatures') }}" {% if route starts with 'app_candidat' %}aria-current="page"{% endif %}>Mes candidatures</a></li>
+                {% elseif is_granted('ROLE_RECRUTEUR') %}
+                    <li class="nav-item"><a class="nav-link" href="{{ path('app_recruteur_dashboard') }}" {% if route starts with 'app_recruteur' %}aria-current="page"{% endif %}>Espace recruteur</a></li>
+                {% elseif is_granted('ROLE_ADMIN') %}
+                    <li class="nav-item"><a class="nav-link" href="{{ path('app_admin_dashboard') }}" {% if route starts with 'app_admin' %}aria-current="page"{% endif %}>Administration</a></li>
+                {% endif %}
+            </ul>
+
+            <ul class="navbar-nav align-items-lg-center gap-2">
+                {% if app.user %}
+                    {% set nb = nb_notifications() %}
+                    <li class="nav-item">
+                        <a class="nav-link jf-cloche px-2" href="{{ path('app_notifications') }}"
+                           aria-label="Notifications{{ nb ? ' : ' ~ nb ~ ' non lue' ~ (nb > 1 ? 's') }}">
+                            <i class="bi bi-bell fs-5" aria-hidden="true"></i>
+                            {% if nb %}<span class="jf-cloche__compteur" aria-hidden="true">{{ nb > 9 ? '9+' : nb }}</span>{% endif %}
+                        </a>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <button class="btn btn-link nav-link dropdown-toggle d-flex align-items-center gap-2" data-bs-toggle="dropdown" aria-expanded="false">
+                            <span class="jf-avatar" aria-hidden="true">{{ app.user.initiales }}</span>
+                            <span>{{ app.user.prenom }}</span>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><span class="dropdown-item-text small text-muted">{{ app.user.typeLibelle }} · {{ app.user.email }}</span></li>
+                            <li><a class="dropdown-item" href="{{ path('app_dashboard') }}"><i class="bi bi-grid me-2" aria-hidden="true"></i>Tableau de bord</a></li>
+                            {% if is_granted('ROLE_CANDIDAT') %}
+                                <li><a class="dropdown-item" href="{{ path('app_candidat_profil') }}"><i class="bi bi-person me-2" aria-hidden="true"></i>Mon profil</a></li>
+                            {% elseif is_granted('ROLE_RECRUTEUR') %}
+                                <li><a class="dropdown-item" href="{{ path('app_recruteur_entreprise') }}"><i class="bi bi-building me-2" aria-hidden="true"></i>Mon entreprise</a></li>
+                            {% endif %}
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="{{ path('app_logout') }}"><i class="bi bi-box-arrow-right me-2" aria-hidden="true"></i>Se déconnecter</a></li>
+                        </ul>
+                    </li>
+                {% else %}
+                    <li class="nav-item"><a class="nav-link" href="{{ path('app_login') }}">Se connecter</a></li>
+                    <li class="nav-item"><a class="btn btn-primary" href="{{ path('app_register') }}">Créer un compte</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ path('app_register', {profil: 'recruteur'}) }}">Vous recrutez ?</a></li>
+                {% endif %}
+            </ul>
+        </div>
+    </nav>
+</header>
