@@ -353,10 +353,7 @@ php bin/console cache:clear --env=prod
 - [ ] API REST (API Platform) pour une application mobile
 - [ ] Tests fonctionnels (`WebTestCase`) et intégration continue GitHub Actions
 
-## Auteur
 
-**Oussema Zayene** — élève ingénieur, ENISo
-GitHub : [@oussemazayene](https://github.com/oussemazayene)
 
 Projet académique réalisé sous la direction de *[nom de l'encadrant]*.
 
