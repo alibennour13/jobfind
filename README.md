@@ -106,7 +106,7 @@ Projet réalisé dans le cadre du module de développement web à l'**ENISo** (�
 > Prérequis : PHP 8.2+, Composer, [Symfony CLI](https://symfony.com/download) et Docker Desktop.
 
 ```bash
-git clone https://github.com/oussemazayene/jobfind.git
+git clone https://github.com/alibennour13/jobfind.git
 cd jobfind
 composer install
 cp .env.local.dist .env.local
