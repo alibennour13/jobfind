@@ -1,0 +1,16 @@
+{# Fragment renvoyé par /offres/apercu (recherche instantanée de l'accueil). #}
+{% import '_partials/_macros.html.twig' as ui %}
+<div data-total="{{ pager.total }}">
+    {% for offre in pager.items %}
+        {{ include('_partials/_offre_card.html.twig', {offre: offre}) }}
+    {% else %}
+        {{ ui.vide('bi-search', 'Aucune offre ne correspond', 'Essayez un autre mot-clé ou retirez la ville. Vous pouvez aussi créer une alerte pour être prévenu.', path('app_offre_index'), 'Voir toutes les offres') }}
+    {% endfor %}
+    {% if pager.total > pager.items|length %}
+        <p class="mt-3 mb-0">
+            <a class="btn btn-quiet" href="{{ path('app_offre_index', params) }}">
+                Voir les {{ pager.total }} offres correspondantes
+            </a>
+        </p>
+    {% endif %}
+</div>

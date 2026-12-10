@@ -3,7 +3,7 @@
 {% macro logo(entreprise, taille) %}
     <span class="jf-logo-entreprise{{ taille == 'l' ? ' jf-logo-entreprise--l' }}" aria-hidden="true">
         {%- if entreprise.logoFilename -%}
-            <img src="{{ asset('uploads/logos/' ~ entreprise.logoFilename) }}" alt="">
+            <img src="{{ asset('uploads/logos/' ~ entreprise.logoFilename) }}" alt="" width="80" height="80" loading="lazy" decoding="async">
         {%- else -%}
             {{ entreprise.nom|slice(0, 1)|upper }}{{ (entreprise.nom|split(' ')[1] ?? '')|slice(0, 1)|upper }}
         {%- endif -%}

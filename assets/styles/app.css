@@ -475,3 +475,18 @@ a.jf-kpi:hover { background: var(--jf-bleu-pale); }
 .jf-bandeau { background: var(--jf-ocre-pale); border-radius: var(--jf-rayon-l); padding: clamp(1.5rem, 4vw, 3rem); }
 
 .visually-hidden-focusable:not(:focus):not(:focus-within) { position: absolute !important; }
+
+/* ---------- Recherche instantanée de l'accueil ---------- */
+.jf-puces-filtre { display: flex; gap: .4rem; overflow-x: auto; padding-bottom: .35rem; scrollbar-width: thin; mask-image: linear-gradient(to right, #000 calc(100% - 3rem), transparent); padding-right: 3rem; }
+.jf-puces-filtre a {
+    flex-shrink: 0; display: inline-flex; align-items: center; gap: .4rem;
+    padding: .4rem .85rem; border: 1px solid var(--jf-ligne); border-radius: 999px;
+    background: var(--jf-surface); color: var(--jf-encre); text-decoration: none; font-weight: 700; font-size: .95rem;
+}
+.jf-puces-filtre a:hover { border-color: var(--jf-bleu); }
+.jf-puces-filtre a .bi { color: var(--jf-bleu); }
+.jf-puces-filtre a[aria-current="true"] { background: var(--jf-encre); border-color: var(--jf-encre); color: #fff; }
+.jf-puces-filtre a[aria-current="true"] .bi { color: var(--jf-ocre); }
+.jf-puces-filtre .jf-compteur { font-weight: 400; opacity: .75; }
+.jf-resultats-live { min-height: 12rem; transition: opacity .15s ease; }
+.jf-resultats-live[aria-busy="true"] { opacity: .5; }

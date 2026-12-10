@@ -3,6 +3,10 @@
  * Bootstrap (CSS + JS) est chargé depuis le CDN dans base.html.twig.
  */
 import './styles/app.css';
+import { initRechercheLive } from './recherche-live.js';
+
+const formRecherche = document.querySelector('[data-recherche-live]');
+if (formRecherche) initRechercheLive(formRecherche);
 
 // Confirmation des actions destructrices : <form data-confirm="Supprimer cette offre ?">
 document.addEventListener('submit', (event) => {

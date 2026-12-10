@@ -17,42 +17,47 @@
 </section>
 
 <div class="container">
-    {{ form_start(searchForm, {attr: {class: 'jf-recherche', role: 'search', 'aria-label': 'Rechercher une offre'}}) }}
+    {# La recherche fonctionne sans JavaScript (envoi vers /offres) ; avec JS, les résultats s'affichent pendant la saisie. #}
+    {{ form_start(searchForm, {attr: {class: 'jf-recherche', role: 'search', 'aria-label': 'Rechercher une offre', 'data-recherche-live': path('app_offre_apercu')}}) }}
         <div class="jf-recherche__champ">
             {{ form_label(searchForm.q) }}
             <i class="bi bi-search" aria-hidden="true"></i>
-            {{ form_widget(searchForm.q) }}
+            {{ form_widget(searchForm.q, {attr: {autocomplete: 'off', 'aria-controls': 'resultats-live'}}) }}
         </div>
         <div class="jf-recherche__champ">
             {{ form_label(searchForm.ville) }}
             <i class="bi bi-geo-alt" aria-hidden="true"></i>
-            {{ form_widget(searchForm.ville) }}
+            {{ form_widget(searchForm.ville, {attr: {'aria-controls': 'resultats-live'}}) }}
         </div>
         <button type="submit" class="btn btn-primary btn-lg">Rechercher</button>
     {{ form_end(searchForm, {render_rest: false}) }}
 </div>
 
 <div class="container py-5">
-    <section aria-labelledby="titre-dernieres" class="mb-5">
-        <div class="d-flex justify-content-between align-items-end mb-3">
-            <h2 id="titre-dernieres" class="mb-0">Publiées récemment</h2>
-            <a href="{{ path('app_offre_index') }}" class="fw-bold">Voir toutes les offres</a>
+    <section aria-labelledby="titre-dernieres" class="mb-5" id="section-offres">
+        <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
+            <div>
+                <h2 id="titre-dernieres" class="mb-0" data-titre-defaut="Publiées récemment">Publiées récemment</h2>
+                <p class="text-muted mb-0 small" id="resume-live" role="status" aria-live="polite"></p>
+            </div>
+            <a href="{{ path('app_offre_index') }}" class="fw-bold" id="lien-toutes">Voir toutes les offres</a>
         </div>
-        {% for offre in dernieresOffres %}
-            {{ include('_partials/_offre_card.html.twig', {offre: offre}) }}
-        {% else %}
-            {{ ui.vide('bi-briefcase', 'Aucune offre pour le moment', 'Les premières offres arrivent bientôt. Créez une alerte pour être prévenu.', null, null) }}
-        {% endfor %}
-    </section>
 
-    <section aria-labelledby="titre-categories" class="mb-5">
-        <h2 id="titre-categories" class="mb-3">Parcourir par domaine</h2>
-        <div class="jf-categories">
+        <nav class="jf-puces-filtre mb-3" aria-label="Filtrer par domaine">
+            <a href="{{ path('app_offre_index') }}" data-categorie="" aria-current="true">Tous les domaines</a>
             {% for ligne in categories %}
-                <a class="jf-categorie" href="{{ path('app_offre_index', {categorie: ligne.categorie.id}) }}">
-                    <i class="bi {{ ligne.categorie.icone }}" aria-hidden="true"></i>
-                    <span>{{ ligne.categorie.nom }}<small>{{ ligne.nbOffres }} offre{{ ligne.nbOffres > 1 ? 's' }}</small></span>
+                <a href="{{ path('app_offre_index', {categorie: ligne.categorie.id}) }}" data-categorie="{{ ligne.categorie.id }}" data-nom="{{ ligne.categorie.nom }}">
+                    <i class="bi {{ ligne.categorie.icone }}" aria-hidden="true"></i>{{ ligne.categorie.nom }}
+                    <span class="jf-compteur">{{ ligne.nbOffres }}</span>
                 </a>
+            {% endfor %}
+        </nav>
+
+        <div id="resultats-live" class="jf-resultats-live">
+            {% for offre in dernieresOffres %}
+                {{ include('_partials/_offre_card.html.twig', {offre: offre}) }}
+            {% else %}
+                {{ ui.vide('bi-briefcase', 'Aucune offre pour le moment', 'Les premières offres arrivent bientôt. Créez une alerte pour être prévenu.', null, null) }}
             {% endfor %}
         </div>
     </section>

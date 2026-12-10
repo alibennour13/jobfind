@@ -37,7 +37,7 @@ class OffreRepository extends ServiceEntityRepository
     }
 
     /** @return Paginator<Offre> */
-    public function search(OffreSearch $s, int $page = 1): Paginator
+    public function search(OffreSearch $s, int $page = 1, int $parPage = self::PAR_PAGE): Paginator
     {
         $qb = $this->createOuvertesQueryBuilder();
 
@@ -70,7 +70,7 @@ class OffreRepository extends ServiceEntityRepository
             default => $qb->orderBy('o.datePublication', 'DESC'),
         };
 
-        return (new Paginator($qb, $page, self::PAR_PAGE))->paginate();
+        return (new Paginator($qb, $page, $parPage))->paginate();
     }
 
     /**

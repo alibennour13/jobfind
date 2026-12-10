@@ -45,13 +45,42 @@ final class OffreController extends AbstractController
         ]);
     }
 
+    /**
+     * Fragment HTML des premiers résultats, pour la recherche instantanée de l'accueil.
+     * Mêmes critères que /offres ; la page complète reste la référence (et fonctionne sans JavaScript).
+     */
+    #[Route('/offres/apercu', name: 'app_offre_apercu', methods: ['GET'])]
+    public function apercu(Request $request, OffreRepository $offres): Response
+    {
+        $search = new OffreSearch();
+        $form = $this->createForm(OffreSearchType::class, $search);
+        $form->handleRequest($request);
+        if ($form->isSubmitted() && !$form->isValid()) {
+            $search = new OffreSearch();
+        }
+
+        $response = $this->render('offre/_apercu.html.twig', [
+            'pager' => $offres->search($search, 1, 6),
+            'search' => $search,
+            'params' => array_filter($request->query->all(), fn ($v) => '' !== $v && null !== $v),
+        ]);
+        // Résultats identiques pour tous les visiteurs : cache navigateur / proxy de 60 s.
+        $response->setPublic()->setMaxAge(60);
+        $response->setVary(['Accept-Encoding']);
+
+        return $response;
+    }
+
     #[Route('/offres/{id}', name: 'app_offre_show', requirements: ['id' => '\d+'], methods: ['GET'])]
-    public function show(Offre $offre, OffreRepository $offres, EntityManagerInterface $em): Response
+    public function show(Offre $offre, Request $request, OffreRepository $offres, EntityManagerInterface $em): Response
     {
         $this->denyAccessUnlessGranted(OffreVoter::VIEW, $offre);
 
+        // Un préchargement du navigateur (Speculation Rules) n'est pas une vraie consultation.
+        $prechargement = str_contains((string) $request->headers->get('Sec-Purpose'), 'prefetch');
+
         $user = $this->getUser();
-        if (!$user instanceof User || !$this->isGranted(OffreVoter::EDIT, $offre)) {
+        if (!$prechargement && (!$user instanceof User || !$this->isGranted(OffreVoter::EDIT, $offre))) {
             $offre->incrementerVues();
             $em->flush();
         }
