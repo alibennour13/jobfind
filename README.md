@@ -34,7 +34,7 @@ Publication d'offres · Recherche multicritère · Candidature avec CV · Suivi 
 13. [Conventions de contribution](#conventions-de-contribution)
 14. [Déploiement](#déploiement)
 15. [Feuille de route](#feuille-de-route)
-16. [Auteur](#auteur)
+
 
 ---
 
