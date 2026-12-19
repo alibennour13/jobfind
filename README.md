@@ -14,7 +14,7 @@ Recherche instantanée · Candidature avec CV · Suivi en 4 étapes · Entretien
 ![Licence](https://img.shields.io/badge/licence-MIT-green)
 
 <!-- Capture à placer dans docs/screenshots/ -->
-<img src="docs/screenshots/accueil.png" alt="Page d'accueil de JobFind : photo d'équipe en arrière-plan, barre de recherche et offres récentes" width="820">
+<img src="docs/screenshots/accueil.jpeg" alt="Page d'accueil de JobFind : photo d'équipe en arrière-plan, barre de recherche et offres récentes" width="820">
 
 </div>
 
