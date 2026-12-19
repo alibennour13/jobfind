@@ -4,7 +4,7 @@
 
 **Plateforme de recrutement en ligne pour ingénieurs et techniciens en Tunisie**
 
-Publication d'offres · Recherche multicritère · Candidature avec CV · Suivi en 4 étapes · Entretiens · Messagerie · Back-office
+Recherche instantanée · Candidature avec CV · Suivi en 4 étapes · Entretiens · Messagerie · Alertes · Back-office
 
 ![PHP](https://img.shields.io/badge/PHP-8.2%2B-777BB4?logo=php&logoColor=white)
 ![Symfony](https://img.shields.io/badge/Symfony-7.4-000000?logo=symfony&logoColor=white)
@@ -12,6 +12,9 @@ Publication d'offres · Recherche multicritère · Candidature avec CV · Suivi 
 ![MySQL](https://img.shields.io/badge/MySQL-8-4479A1?logo=mysql&logoColor=white)
 ![Bootstrap](https://img.shields.io/badge/Bootstrap-5.3-7952B3?logo=bootstrap&logoColor=white)
 ![Licence](https://img.shields.io/badge/licence-MIT-green)
+
+<!-- Capture à placer dans docs/screenshots/ -->
+<img src="docs/screenshots/accueil.png" alt="Page d'accueil de JobFind : photo d'équipe en arrière-plan, barre de recherche et offres récentes" width="820">
 
 </div>
 
@@ -55,6 +58,7 @@ Projet réalisé dans le cadre du module de développement web à l'**ENISo** (�
 
 ## Fonctionnalités
 
+- **Recherche instantanée sur l'accueil** : les offres se mettent à jour pendant la saisie et au clic sur un domaine, sans recharger la page.
 - **Recherche multicritère** : mots-clés, ville, catégorie, contrat, expérience, salaire, télétravail ; tri et pagination ; URL partageable.
 - **Candidature en ligne** : CV PDF (2 Mo max.) et lettre de motivation ; une seule candidature par offre.
 - **Suivi visuel en 4 étapes** : envoyée → étudiée → entretien → décision, mis à jour en temps réel par le recruteur.
@@ -64,14 +68,32 @@ Projet réalisé dans le cadre du module de développement web à l'**ENISo** (�
 - **Alertes emploi** quotidiennes ou hebdomadaires selon des critères enregistrés.
 - **Recommandations** d'offres selon les compétences du profil.
 - **Back-office** : statistiques, modération, gestion des comptes et des référentiels.
+- **Tableaux de bord** candidat et recruteur avec bannière d'accueil, indicateurs cliquables et dernières activités.
+- **13 entreprises de démonstration** (Sofrecom, Capgemini, TekConsult, Talan, Proxym, Actia, LEONI, Wevioo…) et 24 offres.
+- **Boîte mail de test** aux couleurs de JobFind pour lire les e-mails envoyés en développement.
 - **Interface accessible** (objectif WCAG 2.1 AA) et responsive, de 320 px à l'écran large.
+
+<details>
+<summary><strong>Performance front-end</strong></summary>
+
+| Technique | Effet |
+| --- | --- |
+| Saisie temporisée (250 ms) + annulation des requêtes obsolètes (`AbortController`) | Une requête par mot, pas par lettre |
+| Fragment HTML de 6 offres mis en cache 60 s (`/offres/apercu`) + cache côté navigateur | Réponse quasi instantanée pour une recherche déjà faite |
+| Speculation Rules (`prefetch` au survol des liens d'offres) | Fiche d'offre ouverte sans attente sur Chrome et Edge ; les préchargements ne sont pas comptés comme des vues |
+| Images WebP en 3 tailles (`srcset`), JPEG de secours | 33 à 89 Ko au lieu de 710 Ko |
+| Image d'accueil préchargée en priorité (`fetchpriority="high"`) | Affichage plus rapide du premier écran |
+| Dimensions d'images fixées, logos en `loading="lazy"` | Aucun décalage de mise en page |
+| Amélioration progressive | La recherche et les filtres fonctionnent aussi sans JavaScript |
+
+</details>
 
 <details>
 <summary><strong>Correspondance avec les cas d'utilisation (UC-01 à UC-20)</strong></summary>
 
 | Cas d'utilisation | Implémentation |
 | --- | --- |
-| UC-01/02 Consulter, rechercher | `OffreController::index`, `OffreRepository::search`, `OffreSearchType` |
+| UC-01/02 Consulter, rechercher | `OffreController::index` et `::apercu`, `OffreRepository::search`, `assets/recherche-live.js` |
 | UC-03 Créer un compte | `RegistrationController`, `Security/EmailVerifier` |
 | UC-04 S'authentifier | `config/packages/security.yaml`, `Security/UserChecker` |
 | UC-06 Profil et CV | `Candidat/EspaceCandidatController::profil`, `Service/FileUploader` |
@@ -93,7 +115,7 @@ Projet réalisé dans le cadre du module de développement web à l'**ENISo** (�
 | --- | --- | --- |
 | Framework | Symfony 7.4 LTS, PHP 8.2+ | Version supportée à long terme, attributs PHP natifs |
 | Persistance | Doctrine ORM 3, MySQL 8 / MariaDB | Migrations versionnées, mapping des enums PHP |
-| Vues | Twig, Bootstrap 5.3, AssetMapper | Pas de build Node, thème personnalisé par variables CSS |
+| Vues | Twig, Bootstrap 5.3, AssetMapper, JavaScript natif (modules ES) | Pas de build Node, thème personnalisé par variables CSS |
 | Sécurité | SecurityBundle, Voters, VerifyEmailBundle, RateLimiter | Contrôle d'accès par rôle **et** par objet |
 | E-mails | Symfony Mailer + Messenger | Envoi asynchrone, la page ne bloque pas sur le SMTP |
 | Outils | Docker Compose, Mailpit, phpMyAdmin, PHPUnit | Environnement reproductible en une commande |
@@ -103,7 +125,7 @@ Projet réalisé dans le cadre du module de développement web à l'**ENISo** (�
 > Prérequis : PHP 8.2+, Composer, [Symfony CLI](https://symfony.com/download) et Docker Desktop.
 
 ```bash
-git clone https://github.com/alibennour13/jobfind.git
+git clone https://github.com/oussemazayene/jobfind.git
 cd jobfind
 composer install
 cp .env.local.dist .env.local
@@ -118,6 +140,7 @@ symfony serve -d
 | --- | --- |
 | Application | https://127.0.0.1:8000 |
 | E-mails de test (Mailpit) | http://localhost:8025 |
+| Boîte mail JobFind (lecture simplifiée) | ouvrir `tools/boite-mail/index.html` (Mailpit lancé avec `--api-cors "*"`) |
 | phpMyAdmin | http://localhost:8080 |
 
 ## Installation détaillée
@@ -180,6 +203,7 @@ Chargés par `doctrine:fixtures:load`. Mot de passe commun : **`Password123`**
 | Recruteur (Sagemcom Tunisie) | `recruteur@jobfind.tn` | Publier une offre, changer un statut, planifier un entretien |
 | Recruteur (Vermeg) | `rh@vermeg.tn` | Vérifier qu'un recruteur ne voit pas les candidatures d'une autre entreprise |
 | Candidat | `candidat@jobfind.tn` | Postuler, suivre, favoris, alertes, messagerie |
+| Recruteurs des autres entreprises | `sofrecom@demo.jobfind.tn`, `capgemini@demo.jobfind.tn`, `tekconsult@demo.jobfind.tn`, `talan@`, `proxym@`, `actia@`, `leoni@`, `wevioo@demo.jobfind.tn` | Une offre publiée par entreprise |
 
 > **Astuce démo** : ouvrez une fenêtre privée pour être connecté en même temps comme candidat et comme recruteur,
 > puis faites évoluer une candidature en direct devant le jury.
@@ -209,7 +233,10 @@ Design system : [`docs/DESIGN_SYSTEM.md`](docs/DESIGN_SYSTEM.md).
 ## Structure du projet
 
 ```
-├── assets/styles/app.css      Design system (variables CSS, composants)
+├── assets/
+│   ├── app.js                 Point d'entrée JavaScript
+│   ├── recherche-live.js      Recherche instantanée de l'accueil
+│   └── styles/app.css         Design system (variables CSS, composants)
 ├── config/packages/           security.yaml, twig.yaml…
 ├── docs/
 │   ├── ARCHITECTURE.md        Choix techniques, matrice des droits
@@ -229,8 +256,10 @@ Design system : [`docs/DESIGN_SYSTEM.md`](docs/DESIGN_SYSTEM.md).
 │   ├── Security/              UserChecker, EmailVerifier, Voter/
 │   ├── Service/               CandidatureManager, OffreManager, Notifier, FileUploader
 │   └── Twig/                  Extensions Twig
+├── public/images/             Photo d'accueil et de bannière (WebP 640/960/1344 + JPEG)
 ├── templates/                 Vues Twig, par espace
 ├── tests/Unit/                Tests du domaine et des Voters
+├── tools/boite-mail/          Boîte mail de test aux couleurs de JobFind (lit l'API Mailpit)
 ├── compose.yaml               MySQL, phpMyAdmin, Mailpit
 └── Makefile                   Raccourcis de développement
 ```
@@ -275,7 +304,7 @@ vendor/bin/php-cs-fixer fix src --rules=@Symfony
 | `make help` | Liste des raccourcis |
 | `make reset` | Recrée la base avec les données de démo |
 | `make worker` | Consomme la file d'e-mails |
-| `php bin/console debug:router` | Liste les 45 routes |
+| `php bin/console debug:router` | Liste les routes |
 | `php bin/console app:alertes:envoyer --dry-run` | Simule l'envoi des alertes emploi |
 | `php bin/console cache:clear` | Vide le cache |
 
@@ -289,8 +318,11 @@ vendor/bin/php-cs-fixer fix src --rules=@Symfony
 | Erreur de syntaxe SQL à la migration sous XAMPP | `serverVersion` incorrect | Mettre la version MariaDB exacte (`10.4.32-MariaDB`) |
 | « Confirmez votre adresse e-mail » à la connexion | Compte non vérifié | Ouvrir le lien dans Mailpit ou `UPDATE user SET is_verified = 1` |
 | Aucun e-mail reçu | Consommateur Messenger arrêté | `php bin/console messenger:consume async -vv` |
+| « Mailpit est injoignable » dans `tools/boite-mail` | CORS non activé | Lancer `mailpit.exe --api-cors "*"` (ou `MP_API_CORS` dans Docker) |
 | `Too many failed login attempts` | Limite de connexion atteinte | Attendre une minute |
 | Page sans style | Cache des assets | `php bin/console cache:clear` puis recharger (Ctrl+F5) |
+| La recherche de l'accueil ne se met pas à jour | `recherche-live.js` non chargé ou cache | `php bin/console debug:asset-map` doit lister `recherche-live.js`, puis Ctrl+F5 |
+| Photo d'accueil absente | Dossier `public/images/tableau-de-bord/` manquant | Copier le dossier depuis le zip du projet |
 | `The CSRF token is invalid` | Session expirée | Recharger la page et renvoyer le formulaire |
 
 ## Conventions de contribution
@@ -344,15 +376,24 @@ php bin/console cache:clear --env=prod
 ## Feuille de route
 
 - [x] Recherche, candidature, suivi, entretiens, messagerie, alertes, back-office
+- [x] Recherche instantanée, filtres par domaine, préchargement des offres
+- [x] Bannière des tableaux de bord, photo d'accueil optimisée, boîte mail de test
+- [ ] Score de compatibilité candidat ↔ offre
 - [ ] Réinitialisation du mot de passe (`make:reset-password`)
 - [ ] Recherche plein texte (MySQL FULLTEXT ou Meilisearch)
 - [ ] Messagerie en temps réel (Symfony UX Turbo / Mercure)
 - [ ] API REST (API Platform) pour une application mobile
 - [ ] Tests fonctionnels (`WebTestCase`) et intégration continue GitHub Actions
 
+## Auteur
 
+**Oussema Zayene** — élève ingénieur, ENISo
+GitHub : [@oussemazayene](https://github.com/oussemazayene)
 
 Projet académique réalisé sous la direction de *[nom de l'encadrant]*.
+
+**Crédits** : la photo d'équipe de l'accueil et des tableaux de bord a été générée par IA (Google Gemini).
+Polices Archivo et Atkinson Hyperlegible (SIL Open Font License), icônes Bootstrap Icons (MIT).
 
 ## Licence
 
