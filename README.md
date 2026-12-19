@@ -13,9 +13,6 @@ Publication d'offres · Recherche multicritère · Candidature avec CV · Suivi 
 ![Bootstrap](https://img.shields.io/badge/Bootstrap-5.3-7952B3?logo=bootstrap&logoColor=white)
 ![Licence](https://img.shields.io/badge/licence-MIT-green)
 
-<!-- Remplacez par une capture réelle : docs/screenshots/accueil.png -->
-<img src="docs/screenshots/accueil.png" alt="Page d'accueil de JobFind" width="820">
-
 </div>
 
 ---
